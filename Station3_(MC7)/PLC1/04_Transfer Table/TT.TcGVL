@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <GVL Name="TT" Id="{315ddc0e-a3df-4f04-920b-ced671e49fe3}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	
+	// Transfer Table 
+	TP1PusherFwd : BOOL;  // ex260-out
+	TP1PusherRev : BOOL;	// ex260-out
+	TP2PusherFwd : BOOL;	// ex260-out
+	TP2PusherRev : BOOL;	// ex260-out
+	
+	TP1RevSen AT %I*: BOOL;   //a0
+	TP1FwdSen AT %I*: BOOL;  //a1
+	TP2RevSen AT %I*: BOOL;    //b0
+	TP2FwdSen AT %I*: BOOL;    //b1
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <GVL Name="VISION" Id="{dfc1e8b0-501f-46dc-b708-f61c799637cc}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	Part_Pass AT %I*:REAL;
+	Part_Pass_Count AT %I*:REAL;
+	Part_Fail AT %I*:REAL;
+	Part_Fail_Count AT %I*:REAL;
+	Cam_Trigger AT %Q* :BOOL;
+	
+	// Publish values to S1
+	Pass1_Status AT %Q* :REAL ;
+	Pass1_Count_Status AT %Q* :REAL;
+	Fail1_Status AT %Q* :REAL ;
+	Fail1_Count_Status AT %Q* :REAL;
+	Trigger1_Status AT %Q* :BOOL;
+	
+	// local station
+	V_Pass1:REAL;
+	V_Fail1:REAL;
+	V_Pass1_Count:REAL;
+	V_Fail1_Count:REAL;
+	V_Trigger1:BOOL;
+	
+END_VAR
+	]]></Declaration>
+  </GVL>
+</TcPlcObject>

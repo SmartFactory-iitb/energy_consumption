@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <DUT Name="ENUM_EVENTCLASS" Id="{a377666b-275f-4e50-9944-cad4be81fb58}">
+    <Declaration><![CDATA[TYPE ENUM_EVENTCLASS :
+(
+	noclass :=0,
+	info 	  :=1,
+	warning,
+	error
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

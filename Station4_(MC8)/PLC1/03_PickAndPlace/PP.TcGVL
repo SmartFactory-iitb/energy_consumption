@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <GVL Name="PP" Id="{f2053bd5-4f3f-4689-8ea5-b2d2990996c3}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	FioPickPosCoil :BOOL;  // ex260-out
+	FioPlacePosCoil : BOOL; // ex260-out
+	FioVaccumOn  AT %Q* :BOOL;     // EL2809-6 
+	PressureOn  AT %Q*:BOOL;   // EL2809-7
+	
+	
+	FioPickPosSen AT %I*:BOOL;	//d0
+	FioPlacePosSen AT %I*: BOOL;	//d1
+	CenterPosSen AT %I*: BOOL;//d2
+	
+	CentreOK : BOOL ;
+	PickPosCoil: INT;
+	PlacePosCoil: INT;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

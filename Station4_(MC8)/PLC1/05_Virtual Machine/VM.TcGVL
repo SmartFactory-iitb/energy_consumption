@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <GVL Name="VM" Id="{d0089ee5-a53e-4312-a7b3-7a197c4ed015}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	
+	// Guard
+	FioCoverDownCoil : BOOL;	//ex260-out
+	CoverUpCoil : BOOL;		//ex260-out
+	CoverUpSen AT %I*	: BOOL ;   //c0
+	CoverDownSen AT %I* : BOOL ;  //c1
+	
+	// Spindle
+	Spindle_ON AT %Q* :BOOL; //EL2809.1.9
+	Spindle_CW AT %Q*:BOOL;   //EL2809.1.10 
+	Spindle_Speed AT %Q*: INT:=6000; 
+	Spindle_Torque AT %Q*: INT:=10000;
+	Spindle_Alarm AT %I*: BOOL; //EL1809.3.3
+	Speed : INT:=2000;
+	Torque :INT:=210;
+	ON : BOOL;
+	// Electrical actuator ,Clamper
+    Lec_In0 : BOOL ;	
+	Lec_In1 : BOOL;
+	Lec_Svon :BOOL;	
+	Lec_Drive : BOOL;
+	Lec_Reset :BOOL;
+	Lec_Setup :BOOL;
+	Lec_Out0 : BOOL;
+	Lec_Out1 : BOOL;
+	Lec_Busy : BOOL;
+	Lec_Svre : BOOL;
+	Lec_Seton :BOOL;
+	Lec_Inp : BOOL;
+	Lec_Alarm :BOOL;
+END_VAR ]]></Declaration>
+  </GVL>
+</TcPlcObject>

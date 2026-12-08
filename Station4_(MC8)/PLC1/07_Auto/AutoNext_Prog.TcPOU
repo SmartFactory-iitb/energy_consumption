@@ -1,0 +1,88 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="AutoNext_Prog" Id="{effb2609-d2d2-495f-82e2-8751944c990d}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM AutoNext_Prog
+VAR
+		Timer22: TON;
+		Timer23: TON;
+	
+	Timer2: TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE Steps_Next  OF
+0: 
+	;
+1: //  checks reverse conveyor has no job moves 
+	IF CNY.SEN4 =FALSE THEN
+	VM3_STATUS :=TRUE;
+	Steps_Next :=2;
+	END_IF
+
+2:	//checks job appears at sen1
+	Timer2(IN :=TRUE, PT :=T#2S);
+	IF (Timer2.Q AND CNY.FioSEN1  AND NOT HMI_Stop ) THEN 
+		Timer2(IN:=FALSE);
+		Steps_Next:=3;
+	END_IF
+3:	//checks wheather job should be process in MC8
+	IF (RFID.VM3_Process =0)THEN // if true not to process on MC8    
+	Timer22(IN :=TRUE, PT :=T#1S);	
+		IF (Timer22.Q AND NOT HMI_Stop ) THEN 
+    	Timer22(IN:=FALSE);
+    	Steps_Next :=5;
+		END_IF 
+	END_IF
+	IF (RFID.VM3_Process =1 ) THEN  // IF true process on MC8
+	CNY.Conveyor1_ON :=FALSE; // Turn  OFF conveyor for processing
+	CNY.Conveyor2_ON :=FALSE;
+    Timer22(IN :=TRUE, PT :=T#5S);
+		IF Timer22.Q THEN
+        Timer22(IN := FALSE);
+        Steps_Next := 4;
+   		END_IF
+	 END_IF	 
+
+4:	//After the process Trun ON conveyor
+    CNY.Conveyor1_ON :=TRUE; 
+	CNY.Conveyor2_ON :=FALSE;
+	Steps_Next :=5;
+	
+
+5:	
+	Timer22(IN :=TRUE , PT :=T#3S);
+	IF (Timer22.Q  AND NOT HMI_Stop ) THEN 
+		Timer22(IN:=FALSE );
+		VM3_STATUS :=FALSE;//turning the machines status OFF until next job enters
+		Steps_Next:=6;
+		END_IF
+
+6:
+	Steps_Next:=0;
+END_CASE]]></ST>
+    </Implementation>
+    <LineIds Name="AutoNext_Prog">
+      <LineId Id="373" Count="7" />
+      <LineId Id="519" Count="0" />
+      <LineId Id="526" Count="0" />
+      <LineId Id="550" Count="0" />
+      <LineId Id="528" Count="2" />
+      <LineId Id="388" Count="0" />
+      <LineId Id="460" Count="0" />
+      <LineId Id="551" Count="0" />
+      <LineId Id="461" Count="2" />
+      <LineId Id="466" Count="4" />
+      <LineId Id="552" Count="0" />
+      <LineId Id="555" Count="4" />
+      <LineId Id="554" Count="0" />
+      <LineId Id="471" Count="0" />
+      <LineId Id="397" Count="0" />
+      <LineId Id="510" Count="0" />
+      <LineId Id="531" Count="0" />
+      <LineId Id="553" Count="0" />
+      <LineId Id="444" Count="5" />
+      <LineId Id="454" Count="5" />
+      <LineId Id="7" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

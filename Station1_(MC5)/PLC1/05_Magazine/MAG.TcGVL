@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <GVL Name="MAG" Id="{06b21334-1de6-47d3-8e25-f128bdbe82e2}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	
+Mag1PusherFwd   :BOOL;  // ex260-out	//B+
+	Mag1PusherRev   :BOOL;  // ex260-out	//B-	
+	Mag2PusherFwd   :BOOL;  // ex260-out	//C+
+	Mag2PusherRev   :BOOL;  // ex260-out	//C-
+	Mag3PusherFwd   :BOOL;  // ex260-out	//G+
+	Mag3PusherRev  :BOOL;   // ex260-out	//G-
+	Mag4PusherFwd   :BOOL;  // ex260-out	//H+
+	Mag4PusherRev  :BOOL;   // ex260-out	//H-
+	Mag5PusherFwd   :BOOL;  // ex260-out	//I+
+	Mag5PusherRev  :BOOL;   // ex260-out	//I-
+	
+MP1FwdSen  AT %I*:BOOL;  //b1
+	MP1RevSen AT %I*: BOOL;	 //b0
+	MP2FwdSen  AT %I*:BOOL;  //c1
+	MP2RevSen AT %I*: BOOL;	 //c0
+	MP3FwdSen  AT %I*:BOOL;  //g1
+	MP3RevSen AT %I*: BOOL;	 //g0
+	MP4FwdSen  AT %I*:BOOL;  //h1
+	MP4RevSen AT %I*: BOOL;	 //h0
+	MP5FwdSen  AT %I*:BOOL;  //i1
+	MP5RevSen AT %I*: BOOL;	 //i0
+	
+Meg1RefillSen AT %I* : BOOL;  // dp10
+	Mag1PrevSen AT %I* :BOOL;	  // dp11	
+	Meg2RefillSen AT %I* : BOOL;  // dp20
+	Mag2PrevSen AT %I* :BOOL;	  // dp21
+	Meg3RefillSen AT %I* : BOOL;  // dp30
+	Mag3PrevSen AT %I* :BOOL;	  // dp31
+	Meg4RefillSen AT %I* : BOOL;  // dp40
+	Mag4PrevSen AT %I* :BOOL;	  // dp41
+	Meg5RefillSen AT %I* : BOOL;  // dp50
+	Mag5PrevSen AT %I* :BOOL;	  //dp51
+	
+	
+	MagazineOk : BOOL :=0;
+	Stopped : BOOL :=0;
+	MagRefill :BOOL :=0 ;
+	MagPrev : BOOL :=0;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

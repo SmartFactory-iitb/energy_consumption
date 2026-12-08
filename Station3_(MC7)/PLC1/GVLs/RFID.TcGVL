@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <GVL Name="RFID" Id="{c2f44783-5c5e-45fb-a37d-e0323871933d}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	
+	Rfid1_TaskActive : BOOL;
+	Rfid1_ReadSuccess :BOOL;
+	Rfid1_Oper : BOOL;
+	//Rfid1_Error :BOOL;
+RFID1_UData :ARRAY [0..27] OF BYTE;
+	JobID : BYTE;
+	Priority :BYTE;
+	Job_DueDate_D :BYTE; // Day  [2]
+	Job_DueDate_M :BYTE; //3]
+	Job_DueDate_Y :BYTE; //[4]
+	VM1_Process : BYTE; //[5]
+	VM1_Process_Time :BYTE;  //[6]
+	VM2_Process : BYTE;
+	VM2_Process_Time :BYTE;
+	VM3_Process : BYTE;
+	VM3_Process_Time :BYTE;
+	VM4_Process : BYTE;
+	VM4_Process_Time :BYTE;
+	VM5_Process : BYTE;
+	VM5_Process_Time :BYTE;//[14]
+	ProductID_3: INT;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

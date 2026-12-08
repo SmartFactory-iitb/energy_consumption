@@ -1,0 +1,822 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="Elec_Energy" Id="{5a5fde3f-47f5-4249-974f-8f0c10fb3337}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Elec_Energy
+VAR
+	
+FB_Voltage1: FB_MBReadRegs;
+	FB_Current1: FB_MBReadRegs;
+	FB_PF1: FB_MBReadRegs;
+	FB_Power1: FB_MBReadRegs;
+	FB_TPower1: FB_MBReadRegs;	
+	FB_TEnergy1 : FB_MBReadRegs;	
+FB_Voltage2: FB_MBReadRegs;
+	FB_Current2: FB_MBReadRegs;
+	FB_PF2: FB_MBReadRegs;
+	FB_Power2: FB_MBReadRegs;
+	FB_TPower2: FB_MBReadRegs;
+	
+FB_Voltage3: FB_MBReadRegs;
+	FB_Current3: FB_MBReadRegs;
+	FB_PF3: FB_MBReadRegs;
+	FB_Power3: FB_MBReadRegs;
+	FB_TPower3: FB_MBReadRegs;	
+	FB_TEnergy3 : FB_MBReadRegs;	
+FB_Voltage4: FB_MBReadRegs;
+	FB_Current4: FB_MBReadRegs;
+	FB_PF4: FB_MBReadRegs;
+	FB_Power4: FB_MBReadRegs;
+	FB_TPower4: FB_MBReadRegs;
+FB_Voltage5: FB_MBReadRegs;
+	FB_Current5: FB_MBReadRegs;
+	FB_PF5: FB_MBReadRegs;
+	FB_Power5: FB_MBReadRegs;
+	FB_TPower5: FB_MBReadRegs;	
+	FB_TEnergy5 : FB_MBReadRegs;	
+FB_Voltage6: FB_MBReadRegs;
+	FB_Current6: FB_MBReadRegs;
+	FB_PF6: FB_MBReadRegs;
+	FB_Power6: FB_MBReadRegs;
+	FB_TPower6: FB_MBReadRegs;	
+	FB_TEnergy6 : FB_MBReadRegs;	
+	
+	bReadRegs :BOOL;
+	bReadRegsBusy :BOOL;
+	bReadRegsError :BOOL;
+	nReadRegsErrorId :UDINT;
+	nReadRegsCount :UDINT;
+	FB_MBDiagnose1: FB_MBDiagnose;
+
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[FB_MBDiagnose1(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:= 502 , 
+	nUnitID:= 255, 
+	nSubFnc:= , 
+	nWriteData:= , 
+	bExecute:= , 
+	tTimeout:= , 
+	bBusy=> , 
+	bError=> , 
+	nErrId=> , 
+	nReadData=> );
+	
+
+tEnergy (IN:=NOT tEnergy.Q,PT:=T#1S);
+eEnergyTrigger:=tEnergy.Q;
+/////////////1//////////////////
+FB_Current1(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=50 ,
+	nQuantity:= 2,
+	nMBAddr:= 2999,   //3000
+	//cbLength:= 4, 
+	cbLength:= SIZEOF(arrCur1), //8 
+	pDestAddr:= ADR(arrCur1), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	
+	Conv_arrCur1[1]:= arrCur1[3];
+	Conv_arrCur1[2]:= arrCur1[4];
+	Conv_arrCur1[3]:= arrCur1[1];
+	Conv_arrCur1[4]:=arrCur1[2];
+	C1_pt := ADR(Conv_arrCur1);
+	C1_fRealValue := C1_pt^;
+	
+FB_Voltage1(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=50 ,
+	nQuantity:= 2,
+	nMBAddr:= 3027,   //3026 
+	//cbLength:= 4, 
+	cbLength:= SIZEOF(ArrVol1), //8 
+	pDestAddr:= ADR(ArrVol1), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+			);
+	
+	Conv_arrVol1[1]:= arrVol1[3];Conv_arrVol1[2]:= arrVol1[4];Conv_arrVol1[3]:= arrVol1[1];Conv_arrVol1[4]:=arrVol1[2];
+	V1_pt := ADR(Conv_arrVol1);V1_fRealValue := V1_pt^;
+	
+	//IF FB_Power.bBusy THEN
+	//	FB_Power.bExecute :=FALSE;
+	//END_IF	
+			
+FB_Power1(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=50 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3053, //3052
+	cbLength:= SIZEOF(arrPow1), 
+	pDestAddr:= ADR(arrPow1), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+			);
+	
+	Conv_arrPow1[1]:= arrPow1[3];Conv_arrPow1[2]:= arrPow1[4];Conv_arrPow1[3]:= arrPow1[1];Conv_arrPow1[4]:=arrPow1[2];
+	P1_pt := ADR(Conv_arrPow1);P1_fRealValue :=P1_pt^;
+
+FB_TPower1(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=50 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3059, //3058
+	cbLength:= SIZEOF(arrTPow1), 
+	pDestAddr:= ADR(arrTPow1), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	
+	Conv_arrTPow1[1]:= arrTPow1[3];Conv_arrTPow1[2]:= arrTPow1[4];Conv_arrTPow1[3]:= arrTPow1[1];Conv_arrTPow1[4]:=arrTPow1[2];
+	TP1_pt := ADR(Conv_arrTPow1); TP1_fRealValue :=TP1_pt^;
+	
+	
+FB_PF1(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=50 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3083,  //3082 
+	cbLength:= SIZEOF(arrPF1), 
+	pDestAddr:= ADR(arrPF1), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrPF1[1]:= arrPF1[3];Conv_arrPF1[2]:= arrPF1[4];Conv_arrPF1[3]:= arrPF1[1];Conv_arrPF1[4]:=arrPF1[2];
+	PF1_pt := ADR(Conv_arrPF1);PF1_fRealValue :=PF1_pt^;
+
+FB_TEnergy1(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=50 , 
+	nQuantity:= 32, 
+	nMBAddr:= 3204, //3202
+	cbLength:= SIZEOF(arrEng1), 
+	pDestAddr:= ADR(arrEng1), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount);	
+	
+///////////////////2///////////////////////////	
+	
+FB_Current2(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=51 , 
+	nQuantity:= 2, 
+	nMBAddr:= 2999, 
+	cbLength:= SIZEOF(arrCur2), 
+	pDestAddr:= ADR(arrCur2), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrCur2[1]:= arrCur2[3];Conv_arrCur2[2]:= arrCur2[4];Conv_arrCur2[3]:= arrCur2[1];Conv_arrCur2[4]:=arrCur2[2];
+	C2_pt := ADR(Conv_arrCur2);C2_fRealValue := C2_pt^;
+
+FB_Voltage2(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=51 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3027,    //3026
+	cbLength:= SIZEOF(arrVol2), 
+	pDestAddr:= ADR(arrVol2), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrVol2[1]:= arrVol2[3];Conv_arrVol2[2]:= arrVol2[4];Conv_arrVol2[3]:= arrVol2[1];Conv_arrVol2[4]:=arrVol2[2];
+	V2_pt := ADR(Conv_arrVol2);V2_fRealValue := V2_pt^;
+	//IF FB_Power.bBusy THEN
+	//	FB_Power.bExecute :=FALSE;
+	//END_IF			
+FB_Power2(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=51 , 
+	nQuantity:= 2,
+	nMBAddr:= 3053, //3052
+	cbLength:= SIZEOF(arrPow2), 
+	pDestAddr:= ADR(arrPow2), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrPow2[1]:= arrPow2[3];Conv_arrPow2[2]:= arrPow2[4];Conv_arrPow2[3]:= arrPow2[1];Conv_arrPow2[4]:=arrPow2[2];
+	P2_pt := ADR(Conv_arrPow2);P2_fRealValue :=P2_pt^;
+
+FB_TPower2(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=51 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3059, //3058
+	cbLength:= SIZEOF(arrTPow2), 
+	pDestAddr:= ADR(arrTPow2), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrTPow2[1]:= arrTPow2[3];Conv_arrTPow2[2]:= arrTPow2[4];Conv_arrTPow2[3]:= arrTPow2[1];Conv_arrTPow2[4]:=arrTPow2[2];
+	TP2_pt := ADR(Conv_arrTPow2);TP2_fRealValue :=TP2_pt^;
+	
+FB_PF2(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=51 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3083,// 3082
+	cbLength:= SIZEOF(arrPF2), 
+	pDestAddr:= ADR(arrPF2), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrPF2[1]:= arrPF2[3];Conv_arrPF2[2]:= arrPF2[4];Conv_arrPF2[3]:= arrPF2[1];Conv_arrPF2[4]:=arrPF2[2];
+	PF2_pt := ADR(Conv_arrPF2);PF2_fRealValue :=PF2_pt^;
+////////////////////////////////////////////////////////	
+/////////////3//////////////////
+FB_Current3(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=52 ,
+	nQuantity:= 2,
+	nMBAddr:= 2999,   //3000
+	//cbLength:= 4, 
+	cbLength:= SIZEOF(arrCur3), //8 
+	pDestAddr:= ADR(arrCur3), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	
+	Conv_arrCur3[1]:= arrCur3[3];
+	Conv_arrCur3[2]:= arrCur3[4];
+	Conv_arrCur3[3]:= arrCur3[1];
+	Conv_arrCur3[4]:=arrCur3[2];
+	C3_pt := ADR(Conv_arrCur3);
+	C3_fRealValue := C3_pt^;
+	
+FB_Voltage3(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=52 ,
+	nQuantity:= 2,
+	nMBAddr:= 3027,   //3026 
+	//cbLength:= 4, 
+	cbLength:= SIZEOF(ArrVol3), //8 
+	pDestAddr:= ADR(ArrVol3), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+			);
+	
+	Conv_arrVol3[1]:= arrVol3[3];Conv_arrVol3[2]:= arrVol3[4];Conv_arrVol3[3]:= arrVol3[1];Conv_arrVol3[4]:=arrVol3[2];
+	V3_pt := ADR(Conv_arrVol3);V3_fRealValue := V3_pt^;
+	
+	//IF FB_Power.bBusy THEN
+	//	FB_Power.bExecute :=FALSE;
+	//END_IF	
+			
+FB_Power3(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=52 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3053, //3052
+	cbLength:= SIZEOF(arrPow3), 
+	pDestAddr:= ADR(arrPow3), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+			);
+	
+	Conv_arrPow3[1]:= arrPow3[3];Conv_arrPow3[2]:= arrPow3[4];Conv_arrPow3[3]:= arrPow3[1];Conv_arrPow3[4]:=arrPow3[2];
+	P3_pt := ADR(Conv_arrPow3);P3_fRealValue :=P3_pt^;
+
+FB_TPower3(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=52 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3059, //3058
+	cbLength:= SIZEOF(arrTPow3), 
+	pDestAddr:= ADR(arrTPow3), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	
+	Conv_arrTPow3[1]:= arrTPow3[3];Conv_arrTPow3[2]:= arrTPow3[4];Conv_arrTPow3[3]:= arrTPow3[1];Conv_arrTPow3[4]:=arrTPow3[2];
+	TP3_pt := ADR(Conv_arrTPow3); TP3_fRealValue :=TP3_pt^;
+	
+	
+FB_PF3(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=52 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3083,  //3082 
+	cbLength:= SIZEOF(arrPF3), 
+	pDestAddr:= ADR(arrPF3), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrPF3[1]:= arrPF3[3];Conv_arrPF3[2]:= arrPF3[4];Conv_arrPF3[3]:= arrPF3[1];Conv_arrPF3[4]:=arrPF3[2];
+	PF3_pt := ADR(Conv_arrPF3);PF3_fRealValue :=PF3_pt^;
+
+FB_TEnergy3(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=52 , 
+	nQuantity:= 32, 
+	nMBAddr:= 3204, //3202
+	cbLength:= SIZEOF(arrEng3), 
+	pDestAddr:= ADR(arrEng3), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount);	
+	
+///////////////////4///////////////////////////	
+	
+FB_Current4(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=53 , 
+	nQuantity:= 2, 
+	nMBAddr:= 2999, 
+	cbLength:= SIZEOF(arrCur4), 
+	pDestAddr:= ADR(arrCur4), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrCur4[1]:= arrCur4[3];Conv_arrCur4[2]:= arrCur4[4];Conv_arrCur4[3]:= arrCur4[1];Conv_arrCur4[4]:=arrCur4[2];
+	C4_pt := ADR(Conv_arrCur4);C4_fRealValue := C4_pt^;
+
+FB_Voltage4(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=53 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3027,    //3026
+	cbLength:= SIZEOF(arrVol4), 
+	pDestAddr:= ADR(arrVol4), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrVol4[1]:= arrVol4[3];Conv_arrVol4[2]:= arrVol4[4];Conv_arrVol4[3]:= arrVol4[1];Conv_arrVol4[4]:=arrVol4[2];
+	V4_pt := ADR(Conv_arrVol4);V4_fRealValue := V4_pt^;
+	//IF FB_Power.bBusy THEN
+	//	FB_Power.bExecute :=FALSE;
+	//END_IF			
+FB_Power4(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=53 , 
+	nQuantity:= 2,
+	nMBAddr:= 3053, //3052
+	cbLength:= SIZEOF(arrPow4), 
+	pDestAddr:= ADR(arrPow4), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrPow4[1]:= arrPow4[3];Conv_arrPow4[2]:= arrPow4[4];Conv_arrPow4[3]:= arrPow4[1];Conv_arrPow4[4]:=arrPow4[2];
+	P4_pt := ADR(Conv_arrPow4);P4_fRealValue :=P4_pt^;
+
+FB_TPower4(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=53 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3059, //3058
+	cbLength:= SIZEOF(arrTPow4), 
+	pDestAddr:= ADR(arrTPow4), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrTPow4[1]:= arrTPow4[3];Conv_arrTPow4[2]:= arrTPow4[4];Conv_arrTPow4[3]:= arrTPow4[1];Conv_arrTPow4[4]:=arrTPow4[2];
+	TP4_pt := ADR(Conv_arrTPow4);TP4_fRealValue :=TP4_pt^;
+	
+FB_PF4(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=53 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3083,// 3082
+	cbLength:= SIZEOF(arrPF4), 
+	pDestAddr:= ADR(arrPF4), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrPF4[1]:= arrPF4[3];Conv_arrPF4[2]:= arrPF4[4];Conv_arrPF4[3]:= arrPF4[1];Conv_arrPF4[4]:=arrPF4[2];
+	PF4_pt := ADR(Conv_arrPF4);PF4_fRealValue :=PF4_pt^;
+////////////////////////////////////////////////////////	
+/////////////5//////////////////
+FB_Current5(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=54 ,
+	nQuantity:= 2,
+	nMBAddr:= 2999,   //3000
+	//cbLength:= 4, 
+	cbLength:= SIZEOF(arrCur5), //8 
+	pDestAddr:= ADR(arrCur5), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	
+	Conv_arrCur5[1]:= arrCur5[3];
+	Conv_arrCur5[2]:= arrCur5[4];
+	Conv_arrCur5[3]:= arrCur5[1];
+	Conv_arrCur5[4]:=arrCur5[2];
+	C5_pt := ADR(Conv_arrCur5);
+	C5_fRealValue := C5_pt^;
+	
+FB_Voltage5(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=54 ,
+	nQuantity:= 2,
+	nMBAddr:= 3027,   //3026 
+	//cbLength:= 4, 
+	cbLength:= SIZEOF(ArrVol5), //8 
+	pDestAddr:= ADR(ArrVol5), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+			);
+	
+	Conv_arrVol5[1]:= arrVol5[3];Conv_arrVol5[2]:= arrVol5[4];Conv_arrVol5[3]:= arrVol5[1];Conv_arrVol5[4]:=arrVol5[2];
+	V5_pt := ADR(Conv_arrVol5);V5_fRealValue := V5_pt^;
+	
+	//IF FB_Power.bBusy THEN
+	//	FB_Power.bExecute :=FALSE;
+	//END_IF	
+			
+FB_Power5(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=54 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3053, //3052
+	cbLength:= SIZEOF(arrPow5), 
+	pDestAddr:= ADR(arrPow5), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+			);
+	
+	Conv_arrPow5[1]:= arrPow5[3];Conv_arrPow5[2]:= arrPow5[4];Conv_arrPow5[3]:= arrPow5[1];Conv_arrPow5[4]:=arrPow5[2];
+	P5_pt := ADR(Conv_arrPow5);P5_fRealValue :=P5_pt^;
+
+FB_TPower5(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=54 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3059, //3058
+	cbLength:= SIZEOF(arrTPow5), 
+	pDestAddr:= ADR(arrTPow5), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	
+	Conv_arrTPow5[1]:= arrTPow5[3];Conv_arrTPow5[2]:= arrTPow5[4];Conv_arrTPow5[3]:= arrTPow5[1];Conv_arrTPow5[4]:=arrTPow5[2];
+	TP5_pt := ADR(Conv_arrTPow5); TP5_fRealValue :=TP5_pt^;
+	
+	
+FB_PF5(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=54 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3083,  //3082 
+	cbLength:= SIZEOF(arrPF5), 
+	pDestAddr:= ADR(arrPF5), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrPF5[1]:= arrPF5[3];Conv_arrPF5[2]:= arrPF5[4];Conv_arrPF5[3]:= arrPF5[1];Conv_arrPF5[4]:=arrPF5[2];
+	PF5_pt := ADR(Conv_arrPF5);PF5_fRealValue :=PF5_pt^;
+
+FB_TEnergy5(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=54 , 
+	nQuantity:= 32, 
+	nMBAddr:= 3204, //3202
+	cbLength:= SIZEOF(arrEng5), 
+	pDestAddr:= ADR(arrEng5), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount);	
+/////////////6//////////////////
+FB_Current6(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=55 ,
+	nQuantity:= 2,
+	nMBAddr:= 2999,   //3000
+	//cbLength:= 4, 
+	cbLength:= SIZEOF(arrCur6), //8 
+	pDestAddr:= ADR(arrCur6), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	
+	Conv_arrCur6[1]:= arrCur6[3];
+	Conv_arrCur6[2]:= arrCur6[4];
+	Conv_arrCur6[3]:= arrCur6[1];
+	Conv_arrCur6[4]:=arrCur6[2];
+	C6_pt := ADR(Conv_arrCur6);
+	C6_fRealValue := C6_pt^;
+	
+FB_Voltage6(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=55 ,
+	nQuantity:= 2,
+	nMBAddr:= 3027,   //3026 
+	//cbLength:= 4, 
+	cbLength:= SIZEOF(ArrVol6), //8 
+	pDestAddr:= ADR(ArrVol6), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+			);
+	
+	Conv_arrVol6[1]:= arrVol6[3];Conv_arrVol6[2]:= arrVol6[4];Conv_arrVol6[3]:= arrVol6[1];Conv_arrVol6[4]:=arrVol6[2];
+	V6_pt := ADR(Conv_arrVol6);V6_fRealValue := V6_pt^;
+	
+	//IF FB_Power.bBusy THEN
+	//	FB_Power.bExecute :=FALSE;
+	//END_IF	
+			
+FB_Power6(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=55 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3053, //3052
+	cbLength:= SIZEOF(arrPow6), 
+	pDestAddr:= ADR(arrPow6), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+			);
+	
+	Conv_arrPow6[1]:= arrPow6[3];Conv_arrPow6[2]:= arrPow6[4];Conv_arrPow6[3]:= arrPow6[1];Conv_arrPow6[4]:=arrPow6[2];
+	P6_pt := ADR(Conv_arrPow6);P6_fRealValue :=P6_pt^;
+
+FB_TPower6(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=55 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3059, //3058
+	cbLength:= SIZEOF(arrTPow6), 
+	pDestAddr:= ADR(arrTPow6), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	
+	Conv_arrTPow6[1]:= arrTPow6[3];Conv_arrTPow6[2]:= arrTPow6[4];Conv_arrTPow6[3]:= arrTPow6[1];Conv_arrTPow6[4]:=arrTPow6[2];
+	TP6_pt := ADR(Conv_arrTPow6); TP6_fRealValue :=TP6_pt^;
+	
+	
+FB_PF6(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=55 , 
+	nQuantity:= 2, 
+	nMBAddr:= 3083,  //3082 
+	cbLength:= SIZEOF(arrPF6), 
+	pDestAddr:= ADR(arrPF6), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#5S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount
+		);
+	Conv_arrPF6[1]:= arrPF6[3];Conv_arrPF6[2]:= arrPF6[4];Conv_arrPF6[3]:= arrPF6[1];Conv_arrPF6[4]:=arrPF6[2];
+	PF6_pt := ADR(Conv_arrPF6);PF6_fRealValue :=PF6_pt^;
+
+FB_TEnergy6(
+	sIPAddr:= '140.140.140.100', 
+	nTCPPort:=502 , 
+	nUnitID:=55 , 
+	nQuantity:= 32, 
+	nMBAddr:= 3204, //3202
+	cbLength:= SIZEOF(arrEng6), 
+	pDestAddr:= ADR(arrEng6), 
+	bExecute:= eEnergyTrigger, 
+	tTimeout:= T#1S, 
+	bBusy=> bReadRegsBusy, 
+	bError=> bReadRegsError, 
+	nErrId=> nReadRegsErrorId, 
+	cbRead=> nReadRegsCount);	
+
+S1_V := V1_fRealValue;   
+	S1_TP :=TP1_fRealValue;  
+	S1_P :=P1_fRealValue;  
+	S1_C :=C1_fRealValue ;  
+	S1_PF :=PF1_fRealValue ;  
+S2_V := V2_fRealValue;   
+	S2_TP :=TP2_fRealValue;  
+	S2_P :=P2_fRealValue;  
+	S2_C :=C2_fRealValue ;  
+	S2_PF :=PF2_fRealValue ;
+S3_V := V3_fRealValue;   
+	S3_TP :=TP3_fRealValue;  
+	S3_P :=P3_fRealValue;  
+	S3_C :=C3_fRealValue ;  
+	S3_PF :=PF3_fRealValue ;
+S4_V := V4_fRealValue;   
+	S4_TP :=TP4_fRealValue;  
+	S4_P :=P4_fRealValue;  
+	S4_C :=C4_fRealValue ;  
+	S4_PF :=PF4_fRealValue ;
+S5_V := V5_fRealValue;   
+	S5_TP :=TP5_fRealValue;  
+	S5_P :=P5_fRealValue;  
+	S5_C :=C5_fRealValue ;  
+	S5_PF :=PF5_fRealValue ;
+]]></ST>
+    </Implementation>
+    <LineIds Name="Elec_Energy">
+      <LineId Id="32" Count="12" />
+      <LineId Id="64" Count="0" />
+      <LineId Id="66" Count="1" />
+      <LineId Id="405" Count="0" />
+      <LineId Id="70" Count="14" />
+      <LineId Id="324" Count="0" />
+      <LineId Id="85" Count="1" />
+      <LineId Id="296" Count="2" />
+      <LineId Id="87" Count="0" />
+      <LineId Id="299" Count="1" />
+      <LineId Id="88" Count="14" />
+      <LineId Id="348" Count="0" />
+      <LineId Id="103" Count="21" />
+      <LineId Id="349" Count="0" />
+      <LineId Id="125" Count="17" />
+      <LineId Id="350" Count="0" />
+      <LineId Id="143" Count="18" />
+      <LineId Id="351" Count="0" />
+      <LineId Id="162" Count="0" />
+      <LineId Id="164" Count="32" />
+      <LineId Id="352" Count="0" />
+      <LineId Id="197" Count="16" />
+      <LineId Id="353" Count="0" />
+      <LineId Id="214" Count="0" />
+      <LineId Id="216" Count="3" />
+      <LineId Id="221" Count="13" />
+      <LineId Id="355" Count="0" />
+      <LineId Id="235" Count="0" />
+      <LineId Id="237" Count="15" />
+      <LineId Id="356" Count="0" />
+      <LineId Id="253" Count="16" />
+      <LineId Id="357" Count="0" />
+      <LineId Id="270" Count="0" />
+      <LineId Id="272" Count="0" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="409" Count="213" />
+      <LineId Id="406" Count="0" />
+      <LineId Id="842" Count="118" />
+      <LineId Id="839" Count="0" />
+      <LineId Id="624" Count="119" />
+      <LineId Id="1008" Count="0" />
+      <LineId Id="1011" Count="3" />
+      <LineId Id="744" Count="0" />
+      <LineId Id="1063" Count="3" />
+      <LineId Id="1062" Count="0" />
+      <LineId Id="1068" Count="3" />
+      <LineId Id="1067" Count="0" />
+      <LineId Id="1073" Count="3" />
+      <LineId Id="1072" Count="0" />
+      <LineId Id="1078" Count="3" />
+      <LineId Id="1077" Count="0" />
+      <LineId Id="623" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

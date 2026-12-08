@@ -1,0 +1,68 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <GVL Name="Global_Variables_Alarm_History" Id="{3f3d0281-51ab-419a-b7df-3d3d31ff8e5a}">
+    <Declaration><![CDATA[{attribute 'Tc2GvlVarNames'}
+VAR_GLOBAL
+	fbAlarm1: FB_SetEvent;
+	fbAlarm2: FB_SetEvent;
+	fbAlarm3: FB_SetEvent;
+	fbAlarm4: FB_SetEvent;
+	fbAlarm5: FB_SetEvent;
+	fbAlarm6: FB_SetEvent;
+	fbAlarm7: FB_SetEvent;
+	fbAlarm8: FB_SetEvent;
+	fbAlarm9: FB_SetEvent;
+	fbAlarm10: FB_SetEvent;
+	Test						: ARRAY [cnAlarmIdStart..cnAlarmIdEnd] OF BOOL;
+	Test_Alarm					: ARRAY [cnAlarmIdStart..cnAlarmIdEnd] OF BOOL;
+
+	fbGetLocalAmsNetID: FB_GetLocalAmsNetId;
+	bInitDone: BOOL;
+	i: INT;
+	
+	sNetId					: T_AmsNetId;
+	Alarm_Config			: ARRAY [cnAlarmIdStart..cnAlarmIdEnd] OF AlarmData;
+	System_Time				: TIMESTRUCT;
+	Date_Time				: FB_LocalSystemTime;
+	Alarm_Event				: ARRAY [cnAlarmIdStart..cnAlarmIdEnd]OF BOOL;
+	Alarm_Message_Constant	: ARRAY [cnAlarmIdStart..cnAlarmIdEnd] OF STRING;
+	MAlarmAcknowledge		: BOOL;
+	Scrolling_Message		: STRING;
+	nScrollingColor				: DWORD;
+	Alarm_Event_Class		: ARRAY [cnAlarmIdStart..cnAlarmIdEnd] OF ENUM_EVENTCLASS;
+	Alarm_Event_Color		: ARRAY [cnAlarmIdStart..cnAlarmIdEnd] OF DWORD;
+
+(* Hisory Read / Write Variables *)
+	Alarm_History				: ARRAY [cnHistoryIdStart..cnHistoryIdEnd] OF AlarmData;
+	Alarm_History_Color		: ARRAY [cnHistoryIdStart..cnHistoryIdEnd] OF DWORD;
+
+	bResetAlarm:	BOOL;
+
+	
+END_VAR
+
+
+VAR_GLOBAL CONSTANT
+	cnHistoryIdStart		: UINT := 1;
+	cnHistoryIdEnd			: UINT := 100;
+	cnAlarmIdStart			: UINT := 1;
+	cnAlarmIdEnd			: UINT := 100;
+
+	cnCol_Grey1:			DWORD:=16#FFECE9D8;
+	cnCol_Grey2:			DWORD:=16#FFDFDAD5;
+	cnCol_Orange:			DWORD:=16#FF20CCFF;
+	cnCol_Red:				DWORD:=16#FFFF0000;
+	cnCol_Green:			DWORD:=16#FF569568;
+	cnCol_DarkGreen:		DWORD:=16#FF428200;
+	cnCol_Yellow:			DWORD:=16#FFFFFF00;
+	cnCol_LightYellow:		DWORD:=16#FF80FFFF;
+	cnCol_DarkBlue:			DWORD:=16#FF5E4625;
+	cnCol_Blue:				DWORD:=16#FFFF0000;
+	cnCol_LightBlue:		DWORD:=16#FF0088FF;
+	cnCol_White:			DWORD:=16#FFFFFFFF;
+
+END_VAR
+
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

@@ -1,0 +1,350 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="MAIN" Id="{d5c271ae-c80f-4173-acee-4626d20571c1}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+///////RFID variables///////
+Data_RFID_Head					: IQT1_EasyMode_Data;	//name data structure from DUTs
+IQT1_EasyMode					: IQT1_EasyMode;		//name function block
+RFID1_InputData					: ARRAY[0..27] OF BYTE;  
+	RFID1_OutputData				: ARRAY[0..27] OF BYTE; 
+	RFID1_InputReadData				: ARRAY[0..27] OF BYTE; 
+	RFID1_OutputWriteData			: ARRAY[0..27] OF BYTE;
+	StartRead						:BOOL;					//Start Read Task
+	StartWrite						:BOOL;					//Start Write Task
+  	ReadValid						:BOOL;					//Tag read successful
+	WriteValid						:BOOL;					//Tag write successful
+	Active							:BOOL;					//Read or Write Task active
+	LengthData						:BYTE;					//Length of the read in data
+	Error							:BOOL;					//Error occure
+	NoTag							:BOOL;					//No Tag inside detection zone
+	ReadCounter						:WORD;					//Number of read access
+	WriteCounter					:WORD;					//Number of Write access
+		
+FB_IOLinkParameter				: FB_IOLinkParameter;	//Function block for IO-Link Parameter access
+	b_I_ReadConfiguration			: BOOL	:= FALSE;		//Start Read IO-Link Parameter; positive edge
+	b_I_WriteConfiguration			: BOOL	:= FALSE;		//Start Write IO-Link Parameter; positive edge
+	b_O_ReadConfiguration_finish	: BOOL	:= FALSE;		//Reading of IO-Link Parameter finished
+	b_O_ReadConfiguration_busy		: BOOL	:= FALSE;		//Reading of IO-Link Parameter in process
+	b_O_WriteConfiguration_finish	: BOOL	:= FALSE;		//Writing of IO-Link Parameter finished
+	b_O_WriteConfiguration_busy		: BOOL	:= FALSE;		//Writing of IO-Link Parameter in process
+//////////////////////////////////////////////////////////////////////////////////////////	
+id : STRING;
+nDummy_ScrollingColor: DWORD;	
+abc : BOOL;
+aSampleValuesSimple	: ARRAY [1..10] OF INT := [1,2,3,5,8,13,21,34,55,89];
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[t1 (PT :=T#300S);t2 (PT :=T#300S);t3 (PT :=T#300S);t4 (PT :=T#300S);t5 (PT :=T#300S);t6 (PT :=T#300S);t7 (PT :=T#300S);
+	t8 (PT :=T#300S);t9 (PT :=T#300S);t10 (PT :=T#300S);tVMTimer(PT :=T#300S);tTotTimer(PT :=T#300S);
+////////////////////////////data logging/////////////////////////////////////////
+	sfileN :='C:\S1Logfile.csv';
+	sWr_String:=CONCAT(sPressure_Bar,',');
+	sWr_String:=CONCAT(sWr_String, sFlow_Lpm);
+	sWr_String:=CONCAT(sWr_String,'$N');
+///////////////////////////////////////////////////////////////
+S1_ESTOP :=NOT EMG;
+////////////////////////RFID Selfdone//////////////////////////////////////
+Rfid1_TaskActive:= GVL.RFID1_Active;
+	Rfid1_ReadSuccess:= GVL.RFID1_ReadValid ;
+	Rfid1_Error := 		GVL.RFID1_Error;
+//	Rfid2_TaskActive:=  GVL.RFID2_Active;
+	//Rfid2_ReadSuccess:= GVL.RFID2_ReadValid ;
+//	Rfid2_Error := 		GVL.RFID2_Error;
+//////////////////////////////////////////////////////////////
+HWInit_Program();
+//RFID_Prog();
+//Datalog();							
+IF(NOT Intergrate) THEN
+	Demo1_Prog();
+END_IF
+
+IF(Intergrate) THEN
+	Auto_Prog();
+END_IF
+///////////////////////////////////Alarms/////////////////////////////////////////
+fbGetLocalAmsNetID(
+	bExecute:= TRUE,
+	tTimeOut:= ,
+	bBusy=> ,
+	bError=> ,
+	nErrId=> ,
+	AddrString=> sNetId,
+	AddrBytes=> );
+
+Alarm();
+
+FOR i := cnAlarmIdStart TO cnAlarmIdEnd	 DO
+
+	IF Test[i] THEN
+		Test_Alarm[i] := TRUE;
+	END_IF
+
+END_FOR
+
+nDummy_ScrollingColor := nScrollingColor;
+Test_Alarm[1]:=NOT (EMG); 
+Test_Alarm[2]:=(HMI_Start); 
+Test_Alarm[3]:=(HMI_Stop); 
+Test_Alarm[4]:=(HMI_Reset);
+Test_Alarm[5]:=(Order1); 
+Test_Alarm[6]:=(Order2);
+Test_Alarm[7]:=(Order3);
+Test_Alarm[8]:=(VM_Busy);
+Test_Alarm[9]:=(PP_Busy);
+Test_Alarm[10]:=(Intergrate);
+Test_Alarm[11]:=NOT(Intergrate);
+
+//fbAlarm1(EventActive:=Test_Alarm[1] , EventID:=1 , sMessage:='Emergency:  Press RESET to Cont.', EventClass := error );
+fbAlarm1(EventActive:=Test_Alarm[1] , EventID:=1 , sMessage:='Emergency:  Press RESET to Cont.', EventClass := warning );
+fbAlarm2(EventActive:=Test_Alarm[2] , EventID:=2 , sMessage:='System Starting...', EventClass := info  );
+//fbAlarm3(EventActive:=Test_Alarm[3] , EventID:=3 , sMessage:='System Stop: Press START to cont..', EventClass := error  );
+fbAlarm3(EventActive:=Test_Alarm[3] , EventID:=3 , sMessage:='System Stop: Press START to cont..', EventClass := warning  );
+fbAlarm4(EventActive:=Test_Alarm[4] , EventID:=4 , sMessage:='System Reseting...', EventClass := warning  );
+fbAlarm5(EventActive:=Test_Alarm[5] , EventID:=5 , sMessage:='Integrate mode: Layout1 selected..', EventClass := info );
+fbAlarm6(EventActive:=Test_Alarm[6] , EventID:=6 , sMessage:='Integrate mode: Layout2 selected..', EventClass := info  );
+fbAlarm7(EventActive:=Test_Alarm[7] , EventID:=7 , sMessage:='Integrate mode: Layout3 selected..', EventClass := info  );
+fbAlarm8(EventActive:=Test_Alarm[8] , EventID:=8 , sMessage:='Virtual Machine busy..', EventClass := warning  );
+fbAlarm9(EventActive:=Test_Alarm[9] , EventID:=9 , sMessage:='Pick and Place Arm busy..', EventClass := warning  );
+fbAlarm10(EventActive:=Test_Alarm[10] , EventID:=10 , sMessage:='Integrate Mode Selected..', EventClass := info  );
+fbAlarm10(EventActive:=Test_Alarm[11] , EventID:=11 , sMessage:='Manual Mode Selected..', EventClass := info  );
+
+IF bResetAlarm THEN
+
+	MEMSET(ADR(Test_Alarm), 0, SIZEOF(Test_Alarm));
+
+END_IF
+/////////////////////////Maintenance////////////////////////////////////
+
+CASE Steps_Maintenance OF
+	0: 
+		Steps_Maintenance:=0;
+	1:
+		IF TT.TP1RevSen THEN
+			t1.IN :=TRUE;
+			TT.TP1PusherFwd :=1;
+			TT.TP1PusherRev :=0;
+		END_IF
+		IF TT.TP1FwdSen THEN
+			tdur1 :=t1.ET;
+			t1.IN :=FALSE;
+		Steps_Maintenance:=0;
+		END_IF
+	2:
+		IF TT.TP1FwdSen THEN
+			t2.IN :=TRUE;
+			TT.TP1PusherFwd :=0;
+			TT.TP1PusherRev :=1;
+		END_IF
+		IF TT.TP1RevSen THEN
+			tdur2 :=t2.ET;
+			t2.IN :=FALSE;
+		Steps_Maintenance:=0;
+		END_IF
+
+(*	3:
+		IF TT.TP2RevSen THEN
+			t3.IN :=TRUE;
+			TT.TP2PusherFwd :=1;
+			TT.TP2PusherRev :=0;
+		END_IF
+		IF TT.TP2FwdSen THEN
+			tdur3 :=t3.ET;
+			t3.IN :=FALSE;
+		Steps_Maintenance:=0;
+		END_IF
+	4:
+		IF TT.TP2FwdSen THEN
+			t9.IN :=TRUE;
+			TT.TP2PusherFwd :=0;
+			TT.TP2PusherRev :=1;
+		END_IF
+		IF TT.TP1RevSen THEN
+			tdur4 :=t9.ET;
+			t9.IN :=FALSE;
+		Steps_Maintenance:=0;
+		END_IF 
+*)
+(*	5:
+		IF VM.CoverUpSen THEN
+			t5.IN :=TRUE;
+			VM.CoverDownCoil:=1;
+			VM.CoverUpCoil:=0;
+		END_IF
+		IF VM.CoverDownSen THEN
+			tdur5 :=t5.ET;
+			t5.IN :=FALSE;
+		Steps_Maintenance:=0;
+		END_IF
+	6:
+		IF VM.CoverDownSen THEN
+			t6.IN :=TRUE;
+			VM.CoverDownCoil:=0;
+			VM.CoverUpCoil:=1;
+		END_IF
+		
+		IF VM.CoverUpSen THEN
+			tdur6 :=t6.ET;
+			t6.IN :=FALSE;
+		Steps_Maintenance:=0;
+	END_IF
+	*)
+	7:
+		IF PP.PickPosSen THEN
+			t7.IN :=TRUE;
+			PP.PlacePosCoil:=1; 
+			PP.PickPosCoil:=0;  
+		END_IF
+		IF PP.PlacePosSen THEN
+			tdur7 :=t7.ET;
+			t7.IN :=FALSE;
+		Steps_Maintenance:=0;
+		END_IF
+	8:
+		IF PP.PlacePosSen  THEN
+			t8.IN :=TRUE;
+			PP.PlacePosCoil:=0;
+			PP.PickPosCoil:=1;
+		END_IF
+		IF PP.PickPosSen THEN
+			tdur8 :=t8.ET;
+			t8.IN :=FALSE;
+		Steps_Maintenance:=0;
+		END_IF	
+END_CASE
+/////////////////Cycle Time////////////////////////
+CASE Steps_Cycle OF
+	0: 
+		Steps_Cycle:=0;
+	1:
+		tTotTimer.IN :=TRUE;
+		Steps_Cycle:=0;
+	2:
+		tVMTimer.IN :=TRUE;
+		Steps_Cycle:=3;
+	3:
+		IF Steps_Main =50 THEN
+			tVMdur :=tVMTimer.ET;
+			tVMTimer.IN :=FALSE;
+		END_IF
+		
+		IF Steps_Main =63 THEN
+			tTotdur :=tTotTimer.ET;
+			tTotTimer.IN :=FALSE;
+		Steps_Cycle:=0;
+		END_IF
+END_CASE
+//////////////////////RFID ///////////////////////////////////////////////////////
+
+//Commissioning for IQT1-...-IO-V1 EasyMode connected to Port 1	
+IQT1_EasyMode(
+ADR_IN							:= ADR(GVL.RFID1_DataIn), 		//Address of process input data
+	ADR_IN0							:= ADR(GVL.RFID1_ReadValid), 
+	ADR_IN1							:= ADR(GVL.RFID1_WriteValid), 
+	ADR_IN2							:= ADR(GVL.RFID1_Active),
+	ADR_IN3							:= ADR(GVL.RFID1_Error),
+	ADR_IN4							:= ADR(GVL.RFID1_DataLength),
+	i_I_SIZE_IN						:= SIZEOF(GVL.RFID1_DataIn), 	//length of input data
+	i_I_SIZE_IN0					:= SIZEOF(BOOL),
+	i_I_SIZE_IN1					:= SIZEOF(BOOL),
+	i_I_SIZE_IN2					:= SIZEOF(BOOL),
+	i_I_SIZE_IN3					:= SIZEOF(BOOL),
+	i_I_SIZE_IN4					:= SIZEOF(GVL.RFID1_DataLength),
+ADR_OUT							:= ADR(GVL. RFID1_DataOut), 	//Address pf process output data
+	ADR_OUT0						:= ADR(GVL.RFID1_StartRead), 	//Address pf process output data
+	ADR_OUT1						:= ADR(GVL.RFID1_StartWrite), 	//Address pf process output data
+	i_I_SIZE_OUT					:= SIZEOF(GVL. RFID1_DataOut), 	//length of output data
+	i_I_SIZE_OUT0					:= SIZEOF(BOOL), 	//length of output data
+	i_I_SIZE_OUT1					:= SIZEOF(BOOL), 	//length of output data
+	
+	b_I_StartRead					:= StartRead, 					//True = Start Read Task; False = Stop Read Task
+	b_I_StartWrite					:= StartWrite, 					//True = Start Write Task; False = Stop Write Task
+	Data							:= Data_RFID_Head, 				//Structure for data fields
+	RFID_I_Data						:=RFID1_InputData,
+	RFID_O_Data						:=RFID1_OutputData,
+	RFID_Read_Data					:=RFID1_InputReadData,
+	RFID_Write_Data					:=RFID1_OutputWriteData,
+	b_O_ReadValid					=> ReadValid, 					//True = Read successful; Tag in detection zone
+	b_O_WriteValid					=> WriteValid, 					//True = Write successful; Tag in detection zone
+	b_O_Active						=> Active, 						//True = Read or Write Tasl active
+	b_O_Error						=> Error, 						//True = Error occure; see input data field
+	B_O_LengthData					=> LengthData, 					//Length of the read data
+	b_O_NoTag						=> NoTag, 						//True = no tag inside detection zone
+	w_O_ReadCounter					=> ReadCounter, 				//number of read access during read task
+	w_O_WriteCounter				=> WriteCounter);				//number of write access during write task
+	
+	
+//Function block for configuration of IO-Link Parameter on IQT1-...-IO-V1
+//Call of function block for Port 1
+FB_IOLinkParameter(
+	str_I_NETID						:='169.254.43.59.2.7' , 				//AoE NetID of the EL6224
+	w_I_PORT						:=16#1000 , 						//Number of the port on which the device is connected
+	dw_I_IDXGRP_IO_LINK				:=16#F302 , 						//Index group; always 16#F302
+	b_I_ReadConfiguration			:= b_I_ReadConfiguration, 			//Start Read configuration
+	b_I_WriteConfiguration			:= b_I_WriteConfiguration, 			//Start Write configuration
+	b_O_ReadConfiguration_finish	=> b_O_ReadConfiguration_finish, 	//Reading of configuration finished
+	b_O_ReadConfiguration_busy		=> b_O_ReadConfiguration_busy, 		//Reading of configuration active
+	b_O_WriteConfiguration_finish	=> b_O_WriteConfiguration_finish, 	//Writing of configuration finished
+	b_O_WriteConfiguration_busy		=> b_O_WriteConfiguration_busy);	//Writing of configuration active
+
+//Reset Input for Start Reading RFID Data ; positive edge triggering
+//IF  StartRead
+	//THEN StartRead :=FALSE;
+//END_IF
+//Reset Input for Start Writing RFID Data ; positive edge triggering
+(*IF  StartWrite
+	THEN StartWrite :=FALSE;
+END_IF*)
+
+//Reset Input for Start Reading IO-Link Parameters; positive edge triggering		
+IF b_I_ReadConfiguration
+	THEN b_I_ReadConfiguration := FALSE;
+END_IF
+//Reset Input for Start Writing IO-Link Parameters; positive edge triggering	
+IF b_I_WriteConfiguration
+	THEN b_I_WriteConfiguration := FALSE;
+END_IF
+
+//MEMCPY(ADR(Data.InData), ADR_IN, i_I_SIZE_IN);			//Read input data
+
+
+
+
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="MAIN">
+      <LineId Id="14" Count="0" />
+      <LineId Id="491" Count="0" />
+      <LineId Id="17" Count="5" />
+      <LineId Id="25" Count="2" />
+      <LineId Id="239" Count="0" />
+      <LineId Id="31" Count="5" />
+      <LineId Id="39" Count="0" />
+      <LineId Id="41" Count="41" />
+      <LineId Id="334" Count="0" />
+      <LineId Id="83" Count="1" />
+      <LineId Id="335" Count="0" />
+      <LineId Id="85" Count="14" />
+      <LineId Id="247" Count="0" />
+      <LineId Id="101" Count="95" />
+      <LineId Id="525" Count="0" />
+      <LineId Id="198" Count="21" />
+      <LineId Id="279" Count="24" />
+      <LineId Id="372" Count="2" />
+      <LineId Id="371" Count="0" />
+      <LineId Id="304" Count="21" />
+      <LineId Id="410" Count="0" />
+      <LineId Id="326" Count="0" />
+      <LineId Id="411" Count="2" />
+      <LineId Id="417" Count="0" />
+      <LineId Id="415" Count="1" />
+      <LineId Id="414" Count="0" />
+      <LineId Id="453" Count="0" />
+      <LineId Id="327" Count="6" />
+      <LineId Id="221" Count="7" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

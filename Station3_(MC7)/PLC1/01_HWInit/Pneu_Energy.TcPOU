@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="Pneu_Energy" Id="{398bfba8-5596-4a78-abc4-d9a1daa1040d}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Pneu_Energy
+VAR
+	val0 :INT;
+	val1 :INT;
+	val10 :INT;
+	val11 :INT;
+	PD :REAL;
+	Pressure_MPa :REAL;
+	Pressure_Bar :REAL;
+	value	:ARRAY [0..1] OF USINT;
+	Flow :INT;
+	Flow_Lpm :INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[value :=PSDataIn;
+val0 :=PSDataIn[0];
+val1 :=PSDataIn[1];
+val10 :=SHR(val0,3);
+val11 :=SHR(val1,3);
+PD :=(val10*256)+val11;
+Pressure_MPa :=(0.00025*PD)+(-0.25);  //Pressure in MPa
+Pressure_Bar:=Pressure_MPa*10;			//Pressure in Bar
+
+
+Flow:= Flow_Value  ;
+Flow_Lpm := Flow/163;]]></ST>
+    </Implementation>
+    <LineIds Name="Pneu_Energy">
+      <LineId Id="11" Count="0" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="37" Count="1" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="29" Count="0" />
+      <LineId Id="40" Count="0" />
+      <LineId Id="42" Count="1" />
+      <LineId Id="41" Count="0" />
+      <LineId Id="45" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

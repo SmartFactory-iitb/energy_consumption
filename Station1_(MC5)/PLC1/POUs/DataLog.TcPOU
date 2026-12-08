@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="DataLog" Id="{c928f372-dd36-40b7-bff0-a333af05869c}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM DataLog
+VAR
+	
+	fbFileOpen: FB_FileOpen;
+	nMode: DWORD := 2;
+	bBusy: BOOL;
+	bErr: BOOL;
+	bErrID: UDINT;
+	hFile: UINT;
+	nStep: INT;
+	fbFileWrite: FB_FileWrite;
+	FileData: ARRAY[1..10] OF int;
+	bWriteBusy: BOOL;
+	bWriteErr: BOOL;
+	bWriteErrID: UDINT;
+	cbWrite: UDINT;
+	fbFileClose: FB_FileClose;
+	bCloseBusy: BOOL;
+	bCloseErr: BOOL;
+	nCloseErrID: UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[tDatalog (IN:=NOT tDatalog.Q,PT:=T#10S);
+bCapture:=tDatalog.Q;
+
+IF bCapture THEN
+	nStep := 1;
+END_IF
+CASE nStep OF
+0: 
+;
+1:  bCapture:= FALSE;
+	fbFileOpen(
+	sNetId		:= '', 
+	sPathName	:= sfileN, 
+	nMode		:= FOPEN_MODEAPPEND, //Opens a file for writing at the end of the file (append). If the file does not exist, a new file is created
+	ePath		:= Path_GENERIC, 
+	bExecute	:= TRUE, 
+	tTimeout	:= T#5S, 
+	bBusy		=> bBusy, 
+	bError		=> bErr, 
+	nErrId		=> bErrID, 
+	hFile		=> hFile);
+	
+	IF NOT fbFileOpen.bBusy THEN
+		IF NOT fbFileOpen.bError THEN
+			fbFileOpen(bExecute:=FALSE);
+			nStep:=nStep+1;
+		END_IF
+	END_IF
+
+2: fbFileWrite(
+	sNetId		:='' , 
+	hFile		:= hFile, 
+	pWriteBuff	:= ADR(sWr_String), 
+	cbWriteLen	:= len(sWr_String), 
+	bExecute	:= TRUE , 
+	tTimeout	:= T#5S , 
+	bBusy		=> bWriteBusy , 
+	bError		=> bWriteErr, 
+	nErrId		=> bWriteErrID, 
+	cbWrite		=> cbWrite);	
+	
+	IF NOT fbFileWrite.bBusy THEN
+		IF NOT fbFileWrite.bError THEN
+			fbFileWrite(bExecute:=FALSE);
+			nStep:=nStep+1;
+		END_IF
+	END_IF
+	
+3: 
+	fbFileClose(
+		sNetId		:='' , 
+		hFile		:= hFIle, 
+		bExecute	:= TRUE, 
+		tTimeout	:= T#5S , 
+		bBusy		=> bCloseBusy, 
+		bError		=> bCloseErr, 
+		nErrId		=> nCloseErrID);
+		
+	IF NOT fbFileClose.bBusy THEN
+		IF NOT fbFileClose.bError THEN
+			fbFileClose(bExecute:=FALSE);
+			nStep:=0;
+		END_IF
+	END_IF
+			
+END_CASE]]></ST>
+    </Implementation>
+    <LineIds Name="DataLog">
+      <LineId Id="27" Count="64" />
+      <LineId Id="5" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

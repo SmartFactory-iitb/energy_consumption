@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="Ex260_Init" Id="{409792d5-d704-4750-b42a-7697bc3a3f21}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Ex260_Init
+VAR
+	
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// 
+Ex260_byte0.0:=	TT.TP1PusherFwd; //A+
+Ex260_byte0.1:=	TT.TP1PusherRev; //A-
+Ex260_byte0.2:=	TT.TP2PusherFwd;
+Ex260_byte0.3:= TT.TP2PusherRev;
+Ex260_byte0.4:= VM.CoverDownCoil ;
+Ex260_byte0.5:= VM.CoverUpCoil ;
+Ex260_byte0.6:=	PP.PickPosCoil;
+Ex260_byte0.7:=	PP.PlacePosCoil;
+
+Ex260_byte1.0:=	CNY.InStp1Fwd ;//e
+Ex260_byte1.1:=	CNY.InStp1Rev ;
+Ex260_byte1.2:=	CNY.InStp2Fwd ;//f
+Ex260_byte1.3:=	CNY.InStp2Rev ;
+Ex260_byte1.4:=	CNY.OutStp1Fwd ;//g
+Ex260_byte1.5:=	CNY.OutStp1Rev ;
+Ex260_byte1.6:=	CNY.OutStp2Fwd ;//h
+Ex260_byte1.7:=	CNY.OutStp2Rev ;
+	
+Ex260_byte2.0:=	CNY.Stp1Up ;//i
+Ex260_byte2.1:=	CNY.Stp1Down ;
+Ex260_byte2.2:=	CNY.Stp2Up ;//J+
+Ex260_byte2.3:=	CNY.Stp2Down ; ////J-
+Ex260_byte2.4:=	CNY.RampStp1Up;//k
+Ex260_byte2.5:=	CNY.RampStp1Down;
+Ex260_byte2.6:=	CNY.RampStp2Up ;//l
+Ex260_byte2.7:=	CNY.RampStp2Down ;
+
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="Ex260_Init">
+      <LineId Id="52" Count="0" />
+      <LineId Id="7" Count="1" />
+      <LineId Id="11" Count="0" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="59" Count="0" />
+      <LineId Id="58" Count="0" />
+      <LineId Id="48" Count="0" />
+      <LineId Id="45" Count="0" />
+      <LineId Id="35" Count="0" />
+      <LineId Id="19" Count="7" />
+      <LineId Id="29" Count="4" />
+      <LineId Id="64" Count="0" />
+      <LineId Id="63" Count="0" />
+      <LineId Id="34" Count="0" />
+      <LineId Id="18" Count="0" />
+      <LineId Id="69" Count="0" />
+      <LineId Id="16" Count="0" />
+      <LineId Id="14" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

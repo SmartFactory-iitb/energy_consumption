@@ -1,0 +1,255 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <GVL Name="GS1" Id="{21a2f17c-913b-433f-bde4-1fa3730ad155}">
+    <Declaration><![CDATA[VAR_GLOBAL
+{ attribute 'OPC.UA.DA' := '1' }	
+	Demo1 :BOOL;	
+	S1_status_ready AT %Q* : BOOL;
+	VM2_STATUS AT %I* :BOOL;
+	VM3_STATUS AT %I* :BOOL;
+	VM4_STATUS AT %I* :BOOL;
+	VM5_STATUS AT %I* :BOOL;
+	VM6_STATUS AT %I* :BOOL;
+	count : INT :=6;
+//////// PUBLISH DATA////////	
+S1_V AT %Q* :REAL;       // S1 represents Station2 tag
+	S1_C AT %Q* : REAL; 
+	S1_TP AT %Q* : REAL;  
+	S1_P  AT %Q* : REAL;  
+	S1_PF  AT %Q* : REAL;  
+S2_V AT %Q* :REAL;			// S2 represents Station3  tag likewise   
+	S2_C AT %Q* : REAL; 
+	S2_TP AT %Q* : REAL;  
+	S2_P  AT %Q* : REAL;  
+	S2_PF  AT %Q* : REAL; 
+
+S3_V AT %Q* :REAL;       // S3 represents Station4 tag
+	S3_C AT %Q* : REAL; 
+	S3_TP AT %Q* : REAL;  
+	S3_P  AT %Q* : REAL;  
+	S3_PF  AT %Q* : REAL;  
+S4_V AT %Q* :REAL;			// S4 represents Station5  tag likewise   
+	S4_C AT %Q* : REAL; 
+	S4_TP AT %Q* : REAL;  
+	S4_P  AT %Q* : REAL;  
+	S4_PF  AT %Q* : REAL; 
+S5_V AT %Q* :REAL;			// S5 represents Station6  tag likewise   
+	S5_C AT %Q* : REAL; 
+	S5_TP AT %Q* : REAL;  
+	S5_P  AT %Q* : REAL;  
+	S5_PF  AT %Q* : REAL;
+////////////////////	
+MagNo AT %Q* :INT:=0;
+	var_Mag : INT:=0;
+	//var_a : INT:=0;
+	//var_b : INT:=0;
+tdur1 :TIME;tdur2 :TIME;tdur3 :TIME;tdur4 :TIME;tdur5 :TIME;
+	tdur6 :TIME;tdur7 :TIME;tdur8 :TIME;tdur9 :TIME;tdur10 :TIME;
+	t1:TON;t2:TON;t3:TON;t4:TON;t5:TON;t6:TON;t7:TON;t8:TON;t9:TON;t10:TON;
+	tVMTimer :TON; tVMdur :TIME;tTotTimer :TON; tTotdur :TIME;
+	
+Order1  : BOOL :=1;	Order2 : BOOL:=0;	Order3 : BOOL:=0;	Order4 : BOOL:=0;
+	VM_Busy :BOOL;	PP_Busy :BOOL;
+	bit1 : BOOL;	bit2 : BOOL;
+	C3 : BOOL;	C4 : BOOL;
+	GO : BOOL;
+	Manual_Done :BOOL;
+	Priority : INT:=0;
+	//Publish_Go :BOOL;
+	
+Intergrate :BOOL:=FALSE;
+	StartOperation : BOOL:=0;
+	Steps_Main: INT:=0;
+	Steps_Auto :INT :=0;
+	Steps_Resume : INT;
+	Steps_Main1: INT:=0;
+	Steps_Main2: INT:=0;
+	Steps_VM:INT:=0;
+	Steps_MAG:INT:=0;
+	Steps_PP :INT :=0;
+	Steps_CONV :INT :=0;
+	Steps_Maintenance :INT :=0;
+	Steps_Cycle :INT:=0;
+	
+	Pending :BOOL;
+	Steps_Rfid1 : INT;
+	Steps_Rfid2 : INT;
+	Steps_Rfid1Test : INT;
+	Belt_Mode : INT :=0;
+	Steps_Belt :INT ;
+	
+	
+HMI_Start: BOOL;
+	HMI_Stop: BOOL;
+	HMI_Reset :BOOL;
+	HMI_Alarm :BOOL;
+	
+S1_ESTOP : BOOL;
+	Continue1 :BOOL :=0;
+	ic : BOOL :=FALSE;
+	h1_ok :BOOL  :=FALSE;
+	h2_ok :BOOL  :=FALSE;
+	h3_ok :BOOL  :=FALSE;
+INITIAL :BOOL;
+	VM_START :BOOL; MAG_START : BOOL; LEC_START :BOOL; PP_START :BOOL; CONV_START :BOOL :=FALSE;	
+	EMG AT %I* :BOOL;
+//EtherCAT 	
+Ex260_byte0 AT %Q*: BYTE;  Ex260_byte1 AT %Q*:BYTE;   Ex260_byte2 AT %Q*:BYTE;   Ex260_byte3 AT %Q*:BYTE;   
+	{ attribute 'OPC.UA.DA' := '1' }
+	{ attribute 'OPC.UA.DA' := '3' }
+	Tower_Red AT %Q* :BOOL;  //EL2809 OUTPUT 2
+	{ attribute 'OPC.UA.DA' := '1' }
+	Tower_Green AT %Q* :BOOL; //EL2809 OUTPUT 3
+	{ attribute 'OPC.UA.DA' := '1' }
+	Tower_Orange AT %Q* :BOOL;// EL2809 OUTPUT 4
+	Tower_Buz AT %Q* :BOOL;// EL2809 OUTPUT 5
+
+	RfidUp: BOOL;
+	RfidDown :BOOL;
+	
+Reject AT %Q* :BOOL:=0;
+	Layout AT %Q* :INT:=0;
+	RFID_readbit AT %Q* :BOOL:=0; 
+//RFID variables
+	Rfid1_TaskActive : BOOL;
+	Rfid1_ReadSuccess :BOOL:=1;;
+	Rfid1_ReadSuccess1 :BOOL;
+	Rfid1_Oper : BOOL;
+	Rfid1_Error :BOOL;
+	RFID1_Id AT %Q* :ARRAY [0..7] OF USINT;
+	ID1_Read :BOOL;
+	ID1 : UDINT;
+	ID2 : UDINT;
+
+PSDataIn AT %I* : ARRAY [0..1] OF USINT;
+	FSDataIn AT %I* : ARRAY [0..1] OF USINT;
+	FS_error AT %I*: BOOL;
+	sPressure_Bar: STRING;
+	sFlow_Lpm: STRING;
+	tEnergy : TON;	
+eEnergyTrigger : BOOL;
+/////////////Electrcal Energy//////////////////////////////////////////////
+arrVol1  :ARRAY [1..4]OF BYTE;
+	arrTPow1 :ARRAY [1..4]OF BYTE;
+	arrPow1  :ARRAY [1..4]OF BYTE;
+	arrCur1  :ARRAY [1..4]OF BYTE;
+	arrPF1   :ARRAY [1..4]OF BYTE;
+	arrEng1  :ARRAY [1..64] OF DINT;
+	
+	Conv_arrVol1 :ARRAY [1..4] OF BYTE;
+	Conv_arrTPow1 :ARRAY [1..4]OF BYTE;
+	Conv_arrPow1 :ARRAY [1..4]OF BYTE;
+	Conv_arrCur1 :ARRAY [1..4]OF BYTE;
+	Conv_arrPF1 :ARRAY [1..4]OF BYTE;
+	Conv_arrEng1 :ARRAY [1..64] OF DINT;
+	
+	V1_fRealValue : REAL;   V1_pt : POINTER TO REAL ;
+	TP1_fRealValue : REAL;  TP1_pt : POINTER TO REAL ;
+	P1_fRealValue : REAL;   P1_pt : POINTER TO REAL ;
+	C1_fRealValue : REAL;   C1_pt : POINTER TO REAL ;
+	PF1_fRealValue : REAL;  PF1_pt : POINTER TO REAL ;
+	///////////////////////////////////////////////////////////
+arrVol2  :ARRAY [1..4]OF BYTE;
+	arrTPow2 :ARRAY [1..4]OF BYTE;
+	arrPow2  :ARRAY [1..4]OF BYTE;
+	arrCur2  :ARRAY [1..4]OF BYTE;
+	arrPF2   :ARRAY [1..4]OF BYTE;
+	
+	Conv_arrTPow2 :ARRAY [1..4]OF BYTE;
+	Conv_arrPow2 :ARRAY [1..4]OF BYTE;
+	Conv_arrVol2 :ARRAY [1..4]OF BYTE;
+	Conv_arrCur2 :ARRAY [1..4]OF BYTE;
+	Conv_arrPF2 :ARRAY [1..4]OF BYTE;
+	
+	V2_fRealValue : REAL;  V2_pt : POINTER TO REAL ;
+	TP2_fRealValue : REAL; TP2_pt : POINTER TO REAL ;
+	P2_fRealValue : REAL;  P2_pt : POINTER TO REAL ;
+	C2_fRealValue : REAL;  C2_pt : POINTER TO REAL ;
+	PF2_fRealValue : REAL; PF2_pt : POINTER TO REAL ;
+//////////////////////////////////////////
+arrVol3  :ARRAY [1..4]OF BYTE;
+	arrTPow3 :ARRAY [1..4]OF BYTE;
+	arrPow3  :ARRAY [1..4]OF BYTE;
+	arrCur3  :ARRAY [1..4]OF BYTE;
+	arrPF3   :ARRAY [1..4]OF BYTE;
+	arrEng3  :ARRAY [1..64] OF DINT;
+	
+	Conv_arrVol3 :ARRAY [1..4] OF BYTE;
+	Conv_arrTPow3 :ARRAY [1..4]OF BYTE;
+	Conv_arrPow3 :ARRAY [1..4]OF BYTE;
+	Conv_arrCur3 :ARRAY [1..4]OF BYTE;
+	Conv_arrPF3 :ARRAY [1..4]OF BYTE;
+	Conv_arrEng3 :ARRAY [1..64] OF DINT;
+	
+	V3_fRealValue : REAL;   V3_pt : POINTER TO REAL ;
+	TP3_fRealValue : REAL;  TP3_pt : POINTER TO REAL ;
+	P3_fRealValue : REAL;   P3_pt : POINTER TO REAL ;
+	C3_fRealValue : REAL;   C3_pt : POINTER TO REAL ;
+	PF3_fRealValue : REAL;  PF3_pt : POINTER TO REAL ;
+	///////////////////////////////////////////////////////////
+arrTPow4 :ARRAY [1..4]OF BYTE;
+	arrPow4  :ARRAY [1..4]OF BYTE;
+	arrVol4  :ARRAY [1..4]OF BYTE;
+	arrCur4  :ARRAY [1..4]OF BYTE;
+	arrPF4   :ARRAY [1..4]OF BYTE;
+	
+	Conv_arrTPow4 :ARRAY [1..4]OF BYTE;
+	Conv_arrPow4 :ARRAY [1..4]OF BYTE;
+	Conv_arrVol4 :ARRAY [1..4]OF BYTE;
+	Conv_arrCur4 :ARRAY [1..4]OF BYTE;
+	Conv_arrPF4 :ARRAY [1..4]OF BYTE;
+	
+	V4_fRealValue : REAL;  V4_pt : POINTER TO REAL ;
+	TP4_fRealValue : REAL; TP4_pt : POINTER TO REAL ;
+	P4_fRealValue : REAL;  P4_pt : POINTER TO REAL ;
+	C4_fRealValue : REAL;  C4_pt : POINTER TO REAL ;
+	PF4_fRealValue : REAL; PF4_pt : POINTER TO REAL ;
+//////////////////////////////////////////
+arrVol5  :ARRAY [1..4]OF BYTE;
+	arrTPow5 :ARRAY [1..4]OF BYTE;
+	arrPow5  :ARRAY [1..4]OF BYTE;
+	arrCur5  :ARRAY [1..4]OF BYTE;
+	arrPF5   :ARRAY [1..4]OF BYTE;
+	arrEng5  :ARRAY [1..64] OF DINT;
+	
+	Conv_arrVol5 :ARRAY [1..4] OF BYTE;
+	Conv_arrTPow5 :ARRAY [1..4]OF BYTE;
+	Conv_arrPow5 :ARRAY [1..4]OF BYTE;
+	Conv_arrCur5 :ARRAY [1..4]OF BYTE;
+	Conv_arrPF5 :ARRAY [1..4]OF BYTE;
+	Conv_arrEng5 :ARRAY [1..64] OF DINT;
+	
+	V5_fRealValue : REAL;   V5_pt : POINTER TO REAL ;
+	TP5_fRealValue : REAL;  TP5_pt : POINTER TO REAL ;
+	P5_fRealValue : REAL;   P5_pt : POINTER TO REAL ;
+	C5_fRealValue : REAL;   C5_pt : POINTER TO REAL ;
+	PF5_fRealValue : REAL;  PF5_pt : POINTER TO REAL ;
+	///////////////////////////////////////////////////////////
+arrTPow6 :ARRAY [1..4]OF BYTE;
+	arrPow6  :ARRAY [1..4]OF BYTE;
+	arrVol6  :ARRAY [1..4]OF BYTE;
+	arrCur6  :ARRAY [1..4]OF BYTE;
+	arrPF6   :ARRAY [1..4]OF BYTE;
+	arrEng6  :ARRAY [1..64] OF DINT;
+	
+	Conv_arrTPow6 :ARRAY [1..4]OF BYTE;
+	Conv_arrPow6 :ARRAY [1..4]OF BYTE;
+	Conv_arrVol6 :ARRAY [1..4]OF BYTE;
+	Conv_arrCur6 :ARRAY [1..4]OF BYTE;
+	Conv_arrPF6 :ARRAY [1..4]OF BYTE;
+	Conv_arrEng6 :ARRAY [1..64] OF DINT;
+	
+	V6_fRealValue : REAL;  V6_pt : POINTER TO REAL ;
+	TP6_fRealValue : REAL; TP6_pt : POINTER TO REAL ;
+	P6_fRealValue : REAL;  P6_pt : POINTER TO REAL ;
+	C6_fRealValue : REAL;  C6_pt : POINTER TO REAL ;
+	PF6_fRealValue : REAL; PF6_pt : POINTER TO REAL ;
+//////////////////////////////////////////
+tDatalog :TON;
+	bCapture:BOOL;
+	sfileN:STRING;
+	sWr_String:STRING(255);
+	// Conveyor_Speed AT %Q* :BOOL; //analog ouput	
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

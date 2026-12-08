@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <DUT Name="IQT1_EasyMode_Data" Id="{1fd6518b-deed-468c-88e3-1fce424100ba}">
+    <Declaration><![CDATA[TYPE IQT1_EasyMode_Data :
+STRUCT
+	InData:			ARRAY[0..27] OF BYTE;  	//InData field from IQT1-...-IO-V1
+	InDataCntl_bit0          : BOOL;
+	InDataCntl_bit1         : BOOL;
+	InDataCntl_bit2         : BOOL;
+	InDataCntl_bit3        : BOOL;
+	InDataLen           : BYTE;
+	OutData:		ARRAY[0..27] OF BYTE;	//OutData field to IQT1-...-IO-V1
+	OutDataCntl_bit0			 : BOOL;
+	OutDataCntl_bit1			 : BOOL;
+	ReadData:		ARRAY[0..27] OF BYTE;  	//Data field for read in information
+	WriteData:		ARRAY[0..27] OF BYTE;  	//Data field for write information        
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

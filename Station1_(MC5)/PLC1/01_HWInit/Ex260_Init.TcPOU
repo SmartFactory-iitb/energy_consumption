@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="Ex260_Init" Id="{c851352b-ebca-4edb-912b-d7968c58fff4}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Ex260_Init
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// 
+Ex260_byte0.0:=	TT.TP1PusherFwd;        	 
+Ex260_byte0.1:=	TT.TP1PusherRev;
+Ex260_byte0.2:=	MAG.Mag1PusherFwd;      	 
+Ex260_byte0.3:= MAG.Mag1PusherRev;
+Ex260_byte0.4:= MAG.Mag2PusherFwd;      	 
+Ex260_byte0.5:= MAG.Mag2PusherRev ;
+Ex260_byte0.6:=	PP.PickPosCoil;         	 
+Ex260_byte0.7:=	PP.PlacePosCoil;
+
+Ex260_byte1.0:=	CNY.InStp1Fwd ;				
+Ex260_byte1.1:=	CNY.InStp1Rev ;
+Ex260_byte1.2:=	CNY.InStp2Fwd ;				
+Ex260_byte1.3:=	CNY.InStp2Rev ;
+Ex260_byte1.4:=	MAG.Mag3PusherFwd ;			
+Ex260_byte1.5:=	MAG.Mag3PusherRev ;
+Ex260_byte1.6:=	MAG.Mag4PusherFwd ;			
+Ex260_byte1.7:=	MAG.Mag4PusherRev ;
+	
+Ex260_byte2.0:=	MAG.Mag5PusherFwd;			
+Ex260_byte2.1:=	MAG.Mag5PusherRev;
+Ex260_byte2.2 := PP.VaccumOn;
+Ex260_byte2.3 := PP.PressureOn;
+Ex260_byte2.4 := TT.TP1PusherFwd;
+Ex260_byte2.5 := TT.TP1PusherRev;
+
+
+
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="Ex260_Init">
+      <LineId Id="9" Count="22" />
+      <LineId Id="40" Count="0" />
+      <LineId Id="39" Count="0" />
+      <LineId Id="32" Count="3" />
+      <LineId Id="5" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

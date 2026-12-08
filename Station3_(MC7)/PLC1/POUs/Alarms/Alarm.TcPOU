@@ -1,0 +1,265 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <POU Name="Alarm" Id="{10f69bf4-0fa3-4bb5-bd1b-b912bee64ff8}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Alarm
+VAR
+Output					: ARRAY[cnAlarmIdStart..cnAlarmIdEnd]OF BOOL;
+	Input_R_TRIG			: ARRAY[cnAlarmIdStart..cnAlarmIdEnd ]OF R_TRIG;
+	AlarmOver				: BOOL;
+	Year_Concat				: STRING;
+	Month_Concat			: STRING;
+	Day_Concat				: STRING;
+	Hour_Concat				: STRING;
+	Minute_Concat			: STRING;
+	Second_Concat			: STRING;
+	String_1					: STRING;
+	String_2					: STRING;
+	String_3					: STRING;
+	String_4					: STRING;
+	String_5					: STRING;
+	String_6					: STRING;
+	String_7					: STRING;
+	String_8					: STRING;
+	ScollingDelay			: TON;
+	Alarm_Task				: UINT;
+	nCount					: UINT;
+	nCount1					: UINT;
+	nCount_A				: UINT;
+	nCount_B				: UINT;
+	nCount_C				: UINT;
+	nCount_D				: UINT;
+	nCount_E				: UINT;
+	nCount_F				: UINT;
+	nAlarm_Id				: UINT;
+
+
+	nCount_H: UINT;
+	nHistory_count: UINT;
+	nOldHistory_count: UINT;
+	bStartDelay: BOOL;
+	File_Write_Timer: TON;
+	nCount_H1: UINT;
+
+	bWriteToHistory: BOOL;
+	nCount_H2: UINT;
+
+	sHistoryWriteFilePath: T_MaxString;
+	bOldVisuHistoryEntry: BOOL;
+
+
+
+	bOldVisuInHistory: BOOL;
+	nOldNoOfLines: INT;
+END_VAR
+
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*System Date & Time*)
+Date_Time(sNetID:= '', bEnable:= TRUE, dwCycle:= 5, dwOpt:= 1, tTimeout:= Default_Ads_TimeOut, systemTime=> System_Time);
+
+(*Year Concat*)
+Year_Concat				:= UDINT_TO_STRING(Date_Time.systemTime.wYear);
+
+(*Checking Month < 10 Conditions*)
+IF(Date_Time.systemTime.wMonth < 10)THEN
+	Month_Concat		:= CONCAT('0',UDINT_TO_STRING(Date_Time.systemTime.wMonth));
+ELSE
+	Month_Concat		:= UDINT_TO_STRING(Date_Time.systemTime.wMonth);
+END_IF
+
+(*Checking Day < 10 Conditions*)
+IF(Date_Time.systemTime.wDay < 10)THEN
+	Day_Concat			:= CONCAT('0',UDINT_TO_STRING(Date_Time.systemTime.wDay));
+ELSE
+	Day_Concat			:= UDINT_TO_STRING(Date_Time.systemTime.wDay);
+END_IF
+
+(*Checking Hour < 10 Conditions*)
+IF(Date_Time.systemTime.wHour < 10)THEN
+	Hour_Concat			:= CONCAT('0',UDINT_TO_STRING(Date_Time.systemTime.wHour));
+ELSE
+	Hour_Concat			:= UDINT_TO_STRING(Date_Time.systemTime.wHour);
+END_IF
+
+(*Checking Minute < 10 Conditions*)
+IF(Date_Time.systemTime.wMinute < 10)THEN
+	Minute_Concat		:= CONCAT('0',UDINT_TO_STRING(Date_Time.systemTime.wMinute));
+ELSE
+	Minute_Concat		:= UDINT_TO_STRING(Date_Time.systemTime.wMinute);
+END_IF
+
+(*Checking Second < 10 Conditions*)
+IF(Date_Time.systemTime.wSecond < 10)THEN
+	Second_Concat		:= CONCAT('0',UDINT_TO_STRING(Date_Time.systemTime.wSecond));
+ELSE
+	Second_Concat		:= UDINT_TO_STRING(Date_Time.systemTime.wSecond);
+END_IF
+
+IF NOT bInitDone THEN
+	bInitDone := TRUE;
+	nCount_E := 1;
+END_IF
+
+
+(*Alarm Case*)
+CASE Alarm_Task OF
+
+	0:	FOR nAlarm_Id:=cnAlarmIdStart TO cnAlarmIdEnd DO
+			Input_R_TRIG[nAlarm_Id](CLK:= Alarm_Event[nAlarm_Id], Q=>Output[nAlarm_Id]);
+			IF(Output[nAlarm_Id] = 1)THEN
+					FOR nCount_A:= cnAlarmIdStart TO cnAlarmIdEnd DO
+						IF(Alarm_Config[nCount_A].Alarm_Message = Alarm_Message_Constant[nAlarm_Id])THEN
+							FOR nCount_B := nCount_A TO (cnAlarmIdEnd-1) DO
+								IF 	Alarm_Config[nCount_B+1].Alarm_Message <> ''  THEN
+									Alarm_Config[nCount_B].Alarm_Date_Time			:= Alarm_Config[nCount_B+1].Alarm_Date_Time;
+									Alarm_Config[nCount_B].Alarm_Message 			:= Alarm_Config[nCount_B+1].Alarm_Message;
+									Alarm_Config[nCount_B].Alarm_Message_Hide		:= Alarm_Config[nCount_B+1].Alarm_Message_Hide;
+									Alarm_Config[nCount_B].Alarm_Cause_Input		:= Alarm_Config[nCount_B+1].Alarm_Cause_Input;
+									Alarm_Config[nCount_B].Alarm_Class				:= Alarm_Config[nCount_B+1].Alarm_Class;
+								ELSE
+									Alarm_Config[nCount_B].Alarm_Date_Time			:= '';
+									Alarm_Config[nCount_B].Alarm_Message 			:= '';
+									Alarm_Config[nCount_B].Alarm_Message_Hide		:= FALSE;
+									Alarm_Config[nCount_B].Alarm_Cause_Input		:= 0;
+									Alarm_Config[nCount_B].Alarm_Class				:= 0;
+								END_IF
+							END_FOR
+						END_IF
+					END_FOR
+
+					(* History Data Update *)
+					FOR nCount:= cnHistoryIdStart TO (cnHistoryIdEnd-1) DO
+						Alarm_History[cnHistoryIdEnd-nCount+cnHistoryIdStart]	:= Alarm_History[cnHistoryIdEnd-1-nCount+cnHistoryIdStart];
+					END_FOR
+						Alarm_History[cnHistoryIdStart].Alarm_Date_Time			:= SYSTEMTIME_TO_STRING(System_Time);
+						Alarm_History[cnHistoryIdStart].Alarm_Message			:= Alarm_Message_Constant[nAlarm_Id];
+						Alarm_History[cnHistoryIdStart].Alarm_Cause_Input		:= nAlarm_Id;
+						Alarm_History[cnHistoryIdStart].Alarm_Class				:= Alarm_Event_Class[nAlarm_Id];
+
+					(**************************)
+
+					FOR nCount_C:=cnAlarmIdStart TO cnAlarmIdEnd DO
+						IF(Alarm_Config[nCount_C].Alarm_Date_Time = '')THEN
+							Alarm_Config[nCount_C].Alarm_Date_Time				:= SYSTEMTIME_TO_STRING(System_Time);
+							Alarm_Config[nCount_C].Alarm_Message 				:= Alarm_Message_Constant[nAlarm_Id];
+							Alarm_Config[nCount_C].Alarm_Message_Hide			:= TRUE;
+							Alarm_Config[nCount_C].Alarm_Cause_Input			:= nAlarm_Id;
+							Alarm_Config[nCount_C].Alarm_Class					:= Alarm_Event_Class[nAlarm_Id];
+							nCount_C														:= cnAlarmIdEnd + 1;
+						END_IF
+					END_FOR
+			END_IF
+		END_FOR
+
+		IF(MAlarmAcknowledge)THEN
+			FOR nCount_A:=cnAlarmIdStart TO cnAlarmIdEnd DO
+				IF Alarm_Config[nCount_A].Alarm_Cause_Input <> 0 THEN
+					IF(Alarm_Event[Alarm_Config[nCount_A].Alarm_Cause_Input] = FALSE)THEN
+							Alarm_Config[nCount_A].Alarm_Date_Time				:= '';
+							Alarm_Config[nCount_A].Alarm_Message		    	:= '';
+							Alarm_Config[nCount_A].Alarm_Message_Hide			:= FALSE;
+							Alarm_Config[nCount_A].Alarm_Cause_Input			:= 0;
+							Alarm_Config[nCount_A].Alarm_Class					:= 0;
+					END_IF
+				END_IF
+			END_FOR
+(*			MAlarmAcknowledge													:= FALSE;	*)
+
+			FOR nCount_B:= cnAlarmIdStart TO cnAlarmIdEnd DO
+				  nCount_C:= cnAlarmIdStart;
+				IF(Alarm_Config[nCount_B].Alarm_Date_Time <> ''  )THEN
+						FOR nCount_C:= cnAlarmIdStart TO cnAlarmIdEnd DO
+							IF(Alarm_Config[nCount_C].Alarm_Date_Time = '')THEN
+								Alarm_Config[nCount_C].Alarm_Date_Time			:= Alarm_Config[nCount_B].Alarm_Date_Time;
+								Alarm_Config[nCount_C].Alarm_Message			:= Alarm_Config[nCount_B].Alarm_Message;
+								Alarm_Config[nCount_C].Alarm_Message_Hide		:= Alarm_Config[nCount_B].Alarm_Message_Hide;
+								Alarm_Config[nCount_C].Alarm_Cause_Input		:= Alarm_Config[nCount_B].Alarm_Cause_Input;
+								Alarm_Config[nCount_C].Alarm_Class				:= Alarm_Config[nCount_B].Alarm_Class;
+								Alarm_Config[nCount_B].Alarm_Date_Time			:= '';
+								Alarm_Config[nCount_B].Alarm_Message			:= '';
+								Alarm_Config[nCount_B].Alarm_Message_Hide		:= FALSE;
+								Alarm_Config[nCount_B].Alarm_Cause_Input		:= 0;
+								Alarm_Config[nCount_B].Alarm_Class				:= 0;
+								nCount_C													:= cnAlarmIdEnd + 1;
+							END_IF
+							IF(nCount_C>=nCount_B)THEN
+								nCount_C													:= cnAlarmIdEnd + 1;
+							END_IF
+						END_FOR
+				END_IF
+			END_FOR
+		END_IF
+
+		FOR nCount_D:= (cnAlarmIdStart) TO cnAlarmIdEnd DO
+			IF	Alarm_Config[nCount_D].Alarm_Class = info THEN
+				Alarm_Event_Color[nCount_D] := cnCol_LightBlue;
+				Alarm_Config[nCount_D].Alarm_Class_String := 'info';
+			ELSIF Alarm_Config[nCount_D].Alarm_Class = warning THEN
+				Alarm_Event_Color[nCount_D] := cnCol_Yellow;
+				Alarm_Config[nCount_D].Alarm_Class_String := 'Warning';
+			ELSIF Alarm_Config[nCount_D].Alarm_Class = error THEN
+				Alarm_Event_Color[nCount_D] := cnCol_Red;
+				Alarm_Config[nCount_D].Alarm_Class_String := 'Error';
+			ELSE
+				Alarm_Event_Color[nCount_D] := cnCol_Grey1;
+				Alarm_Config[nCount_D].Alarm_Class_String := ' ';
+			END_IF
+
+			IF  Alarm_Config[nCount_D].Alarm_Cause_Input <> 0 THEN
+				IF NOT Alarm_Event[Alarm_Config[nCount_D].Alarm_Cause_Input] THEN
+					Alarm_Event_Color[nCount_D] := cnCol_Grey2;
+				END_IF
+			END_IF
+		END_FOR
+
+
+		FOR nCount_H:= cnHistoryIdStart TO cnHistoryIdEnd DO
+			IF Alarm_History[nCount_H].Alarm_Date_Time = '' THEN
+				EXIT;
+			END_IF
+
+			IF	Alarm_History[nCount_H].Alarm_Class = info THEN
+				Alarm_History_Color[nCount_H] := cnCol_White;
+				Alarm_History[nCount_H].Alarm_Class_String := 'info';
+			ELSIF Alarm_History[nCount_H].Alarm_Class = warning THEN
+				Alarm_History_Color[nCount_H] := cnCol_Yellow;
+				Alarm_History[nCount_H].Alarm_Class_String := 'Warning';
+			ELSIF Alarm_History[nCount_H].Alarm_Class = error THEN
+				Alarm_History_Color[nCount_H] := cnCol_Red;
+				Alarm_History[nCount_H].Alarm_Class_String := 'Error';
+			ELSE
+				Alarm_History_Color[nCount_H] := cnCol_Grey1;
+				Alarm_History[nCount_H].Alarm_Class_String := ' ';
+			END_IF
+			
+			
+
+		END_FOR
+
+
+
+	ScollingDelay(IN:=NOT ScollingDelay.Q , PT:=t#2s, Q=> , ET=> );
+	IF ScollingDelay.Q OR MAlarmAcknowledge THEN
+		Scrolling_Message								:=	'';
+	//	nScrollingColor									:=	cnCol_White;
+		IF Alarm_Config[nCount_E].Alarm_Message <> '' THEN
+				Scrolling_Message						:=	Alarm_Config[nCount_E].Alarm_Message;
+				nScrollingColor							:=	Alarm_Event_Color[nCount_E];
+				nCount_E								:= 	nCount_E + 1;
+		END_IF
+		IF Alarm_Config[nCount_E].Alarm_Message = '' THEN
+				nCount_E 								:=	cnAlarmIdStart;
+		END_IF
+	END_IF
+
+	MAlarmAcknowledge													:= FALSE;
+END_CASE
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="Alarm">
+      <LineId Id="3" Count="200" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

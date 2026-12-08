@@ -1,0 +1,139 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <GVL Name="GS1" Id="{a0567a20-a851-425c-bb70-e4d4875d272f}">
+    <Declaration><![CDATA[
+VAR_GLOBAL	
+VM3_STATUS AT %Q*: BOOL :=FALSE;	
+eap_sub_var1 AT %I*: BOOL;
+eap_V AT %I* :REAL;
+eap_I AT %I* :REAL;
+eap_PF AT %I* :REAL;
+eap_P AT %I* :REAL;
+eap_TP AT %I* :REAL;
+
+;
+job_pass:BOOL;
+test1 : BOOL :=0;
+test2 : BOOL := TRUE;
+test3 : BOOL :=0;
+test4 : BOOL :=0;
+test5 : BOOL :=0;
+ 	
+	C1: BOOL :=0;
+	C2 :BOOL :=0;
+	C3 :BOOL;
+	
+	Demo1 : BOOL :=0;
+	Demo2 : BOOL :=0;
+	Demo3 : BOOL :=0;
+	Demo4 : BOOL :=0;
+	
+	tdur1 :TIME;tdur2 :TIME;tdur3 :TIME;tdur4 :TIME;tdur5 :TIME;
+	tdur6 :TIME;tdur7 :TIME;tdur8 :TIME;tdur9 :TIME;tdur10 :TIME;
+	t1:TON;t2:TON;t3:TON;t4:TON;t5:TON;t6:TON;t7:TON;t8:TON;t9:TON;t10:TON;
+	tVMTimer :TON; tVMdur :TIME;tTotTimer :TON; tTotdur :TIME;
+	
+Intergrate :BOOL:=FALSE;
+	StartOperation : BOOL :=0;
+	Steps_Main: INT:=0;
+	Steps_Auto: INT :=0;
+	Steps_Current : INT :=0;
+	Steps_Next :INT :=0;
+	Steps_CurNext :INT :=0;
+	Steps_Resume : INT;
+	Steps_Maintenance:INT;
+	Steps_Cycle: INT;
+	Steps_Rfid1 : INT;
+	Steps_Rfid2 : INT;
+	Belt_Mode : INT :=0;
+	Steps_Belt :INT ;
+	Steps_Camera :INT:=0;
+	
+EMG AT %I* :BOOL;
+S2_ESTOP : BOOL;
+	HMI_Start: BOOL;
+	HMI_Stop: BOOL;
+	HMI_Reset :BOOL;
+	HMI_Alarm :BOOL;
+	Continue1 :BOOL :=0;
+	ic : BOOL :=FALSE;
+	VM_BUSY :BOOL :=FALSE;
+	PENDING : INT;
+	AGAIN :BOOL;
+	i: BOOL:=0;
+	INITIAL :BOOL;
+	VM_START :BOOL;
+	MAG_START : BOOL;
+	LEC_START :BOOL;
+    PP_START :BOOL;	
+	SPINDLE_START :BOOL;   
+	SPINDLE_DIR :BOOL :=TRUE;	
+	CONV_START :BOOL;	
+	
+	
+Ex260_byte0 AT %Q*: BYTE;  // ethercat 
+	Ex260_byte1 AT %Q*:BYTE;   // ethercat 
+	Ex260_byte2 AT %Q*:BYTE;   // ethercat 
+	Ex260_byte3 AT %Q*:BYTE;   // ethercat 
+
+	Lec_Command AT %Q* : INT ; // ethercat 
+	Lec_Response AT %I* : UINT ; // ethercat
+	//LEC_Alarm : BOOL;
+	RfidUp: BOOL;
+	RfidDown :BOOL;
+
+		
+
+	Rfid1_TaskActive : BOOL;
+	Rfid1_ReadSuccess :BOOL;
+	Rfid1_Oper : BOOL;
+	Rfid1_Error :BOOL;
+	RFID1_Id :ARRAY [0..7] OF USINT;
+	
+	Layout AT %I* : INT;
+	Reject AT %I* :BOOL;
+	
+	RFID_readstatus AT %I* : BOOL;
+	RFID_Network AT %I* :ARRAY [0..7] OF USINT;
+	RFID_NetMem  :ARRAY [0..7] OF USINT;
+	RFID_counter : INT :=0;
+	
+	Rfid2_TaskActive : BOOL;
+	Rfid2_ReadSuccess :BOOL;
+	Rfid2_Oper : BOOL;
+	Rfid2_Error :BOOL;
+	RFID2_Id :ARRAY [0..7] OF USINT;
+	ID1_Read :BOOL;
+	ID2_Read :BOOL;
+	ID1 : UDINT;
+	ID2 : UDINT;
+	
+PSDataIn AT %I* : ARRAY [0..1] OF USINT;
+	Flow_Value  AT %I* :INT;
+	Tower_Red AT %Q* :BOOL;  //EL2809.1.2 
+	Tower_Green AT %Q* :BOOL; //EL2809.1.3008 
+	Tower_Orange AT %Q* :BOOL; //EL2809.1.4008 
+	Tower_Buz AT %Q* :BOOL; //EL2809.1.5 
+	
+arrTPow1 :ARRAY [1..2]OF REAL;
+	arrPow1 :ARRAY [1..2] OF REAL;
+	arrVol1 :ARRAY [1..2] OF REAL;
+	arrCur1 :ARRAY [1..2] OF REAL;
+	arrPF1 :ARRAY [1..2] OF REAL;
+	
+	arrTPow2 :ARRAY [1..2]OF REAL;
+	arrPow2 :ARRAY [1..2] OF REAL;
+	arrVol2 :ARRAY [1..2] OF REAL;
+	arrCur2 :ARRAY [1..2] OF REAL;
+	arrPF2 :ARRAY [1..2] OF REAL;
+	eEnergyTrigger : BOOL;
+bCapture:BOOL;
+tDatalog :TON;
+	sfileN:STRING;
+	sWr_String:STRING(255);
+	// Conveyor_Speed AT %Q* :BOOL; //analog ouput
+	sPressure_Bar: STRING;
+	sFlow_Lpm: STRING;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

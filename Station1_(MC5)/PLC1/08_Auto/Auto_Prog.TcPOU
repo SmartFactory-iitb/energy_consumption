@@ -1,0 +1,174 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="Auto_Prog" Id="{26f95f4f-c835-4f3a-8d31-d2865ee3c104}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Auto_Prog
+VAR
+	Timer0: TON;Timer1: TON;Timer2: TON;Timer3: TON;Timer4: TON;Timer5: TON;Timer10 :TON;Timer11 :TON;Timer15 : TON;
+	//RP1: R_Trig;
+	FP1: F_Trig;stop_Trig :F_Trig;btest1: BOOL;bit2: BOOL;
+	Steps_Auto: INT;
+	Steps_Auto15: INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+IF NOT EMG THEN 
+	HMI_START :=FALSE;
+	CNY.Conveyor_ON:=FALSE;
+	Steps_Auto :=500;
+	
+END_IF
+CASE Steps_Auto OF
+
+0: // INITIAL STATE
+
+    // OFF ALL UNUSED ACTUATORS
+    MAG.Mag1PusherFwd := FALSE;
+    MAG.Mag1PusherRev := FALSE;
+
+    MAG.Mag2PusherFwd := FALSE;
+    MAG.Mag2PusherRev := FALSE;
+
+    MAG.Mag3PusherFwd := FALSE;
+    MAG.Mag3PusherRev := FALSE;
+
+    MAG.Mag4PusherFwd := FALSE;
+    MAG.Mag4PusherRev := FALSE;
+
+    MAG.Mag5PusherFwd := FALSE;
+    MAG.Mag5PusherRev := FALSE;
+
+    TT.TP1PusherFwd := FALSE;
+    TT.TP1PusherRev := FALSE;
+
+    PP.PickPosCoil := TRUE;
+    PP.PlacePosCoil := TRUE;
+	PP.PickPosCoil :=1;
+	PP.PlacePosCoil :=0;
+    PP.VaccumOn := FALSE;
+    PP.PressureOn := FALSE;
+
+    // DEFAULT STOPPER POSITIONS
+    CNY.InStp1Rev := TRUE;
+    CNY.InStp1Fwd := FALSE;
+
+    CNY.InStp2Rev := TRUE;
+    CNY.InStp2Fwd := FALSE;
+
+    // START CONDITION
+    IF EMG AND HMI_Start AND NOT HMI_Stop THEN
+        CNY.Conveyor_ON := FALSE;
+        Steps_Auto := 10;
+    END_IF
+
+
+
+10: // WAIT FOR SENSOR 1
+
+   
+		Timer2(IN :=TRUE , PT :=T#300MS);
+		IF (Timer2.Q AND CNY.SEN1 AND NOT HMI_Stop ) THEN 
+		Timer2(IN:=FALSE );
+		CNY.InStp1Fwd :=FALSE;	CNY.InStp1Rev :=TRUE;	
+		Steps_Auto :=20;
+		END_IF
+
+
+20: // WAIT FOR SENSOR 2
+     	IF (CNY.SEN2 AND NOT HMI_Stop ) THEN 
+			CNY.Conveyor_ON :=FALSE;
+			//creating  delay of 5s
+			Timer0(IN :=TRUE , PT :=T#5S);
+            IF Timer0.Q THEN
+				Timer0(IN := FALSE);
+            CNY.Conveyor_ON :=TRUE;
+            CNY.InStp1Fwd :=TRUE;	
+			CNY.InStp1Rev :=FALSE;
+           
+            Steps_Auto := 30;
+
+            END_IF
+	   END_IF
+
+
+30:    //auto loop
+        Steps_Auto := 10;
+
+500: // EMERGENCY / RESET
+
+    CNY.Conveyor_ON := FALSE;
+
+    // OFF EVERYTHING
+    MAG.Mag1PusherFwd := FALSE;
+    MAG.Mag1PusherRev := FALSE;
+
+    MAG.Mag2PusherFwd := FALSE;
+    MAG.Mag2PusherRev := FALSE;
+
+    MAG.Mag3PusherFwd := FALSE;
+    MAG.Mag3PusherRev := FALSE;
+
+    MAG.Mag4PusherFwd := FALSE;
+    MAG.Mag4PusherRev := FALSE;
+
+    MAG.Mag5PusherFwd := FALSE;
+    MAG.Mag5PusherRev := FALSE;
+
+    TT.TP1PusherFwd := FALSE;
+    TT.TP1PusherRev := FALSE;
+
+    PP.PickPosCoil := FALSE;
+    PP.PlacePosCoil := FALSE;
+
+    PP.VaccumOn := FALSE;
+    PP.PressureOn := FALSE;
+	Timer0(IN :=FALSE);
+	Timer1(IN :=FALSE);
+	Timer2(IN :=FALSE);
+
+    IF HMI_Reset OR EMG THEN
+
+        HMI_Reset := FALSE;
+        HMI_Stop := FALSE;
+
+        Steps_Auto := 0;
+
+    END_IF
+
+END_CASE;
+]]></ST>
+    </Implementation>
+    <LineIds Name="Auto_Prog">
+      <LineId Id="556" Count="0" />
+      <LineId Id="1628" Count="1" />
+      <LineId Id="1632" Count="1" />
+      <LineId Id="1631" Count="0" />
+      <LineId Id="1630" Count="0" />
+      <LineId Id="1137" Count="23" />
+      <LineId Id="1278" Count="0" />
+      <LineId Id="1561" Count="1" />
+      <LineId Id="1162" Count="17" />
+      <LineId Id="1579" Count="8" />
+      <LineId Id="1192" Count="2" />
+      <LineId Id="1575" Count="0" />
+      <LineId Id="1662" Count="0" />
+      <LineId Id="1683" Count="0" />
+      <LineId Id="1673" Count="0" />
+      <LineId Id="1669" Count="0" />
+      <LineId Id="1671" Count="0" />
+      <LineId Id="1661" Count="0" />
+      <LineId Id="1205" Count="0" />
+      <LineId Id="1674" Count="0" />
+      <LineId Id="1206" Count="0" />
+      <LineId Id="1209" Count="2" />
+      <LineId Id="1672" Count="0" />
+      <LineId Id="1215" Count="1" />
+      <LineId Id="1233" Count="1" />
+      <LineId Id="1239" Count="28" />
+      <LineId Id="1634" Count="2" />
+      <LineId Id="1268" Count="9" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="1563" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

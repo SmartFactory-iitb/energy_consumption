@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <GVL Name="CNY" Id="{799769f3-2517-4aee-b7b6-34791323700e}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	InStp1Fwd :BOOL;	//ex260-out		//E+
+	InStp1Rev :BOOL;	//ex260-out		//E-
+	InStp2Fwd :BOOL;	//ex260-out		//F+
+	InStp2Rev :BOOL;	//ex260-out		//F-
+
+	InStp1RevSen AT %I*:BOOL;  //e0	
+	InStp1FwdSen AT %I*:BOOL; //e1
+	InStp2RevSen AT %I*:BOOL;	//f0
+	InStp2FwdSen AT %I*:BOOL;	//f1
+	
+	SEN1 AT %I* :BOOL;	// photosensor	//SEN1  EL1809.2.14
+	SEN2 AT %I* :BOOL;	//	photosensor	//SEN2  EL1809.2.15
+	
+	Conveyor_ON AT %Q* :BOOL;  //EL2809.1.1 OUTPUT 1
+	Conveyor_Alarm AT %I* :BOOL; //EL1809.3.1    INPUT
+	
+	
+	TP1PusherRev: BOOL;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

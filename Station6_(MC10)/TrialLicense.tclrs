@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<TcLicenseInfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2011/11/TcLicenseInfo">
+	<LicenseInfo>
+		<SystemId>{6571DD09-2709-F44F-9380-260E89E9EA48}</SystemId>
+		<IssueTime>2026-08-03T04:36:00</IssueTime>
+		<ExpireTime>2026-08-11T00:00:00</ExpireTime>
+		<LicenseKey>05d52de1a3a1048ebaf757f342c2efe29dc3feb5b3cd27f9076521d26fca67f55dedd94ca8325accc36ec124fed542f290785f2a89a57619dce9bc83da09ff9e3c9723d768c774e0d27a86939e538e860188eb4b218575c4ca15cc771526d9a27d998407ced4d77beb3fca55de9d03a46761eda983167796df6b914085bba08601d0fc98a740fe7d2d85e5f15a0c2f4303fdb697c68109c1e5af474a4cd494cada27349b0bc595342ca80c10d2310829d420619ba9821a35f9ac7c52cb9981f1671480fadc829f768b69d7c18c803c7f754837fed2c8cc64b69192ec2fc2fb2c2f5b5eaa6127b978e291ae309c404d6a6296018f8828833a6ac1dae97b8ed348</LicenseKey>
+		<License>
+			<LicenseId>{CC0BCBD5-3EA7-D7D4-4C71-A8B125F0DB72}</LicenseId>
+			<Name>TC3 OPC-UA Analytics Read</Name>
+		</License>
+		<License>
+			<LicenseId>{C2B7B285-EBD7-72CF-843F-15F95A86FEEE}</LicenseId>
+			<Name>TC3 OPC-UA Analytics Write</Name>
+		</License>
+	</LicenseInfo>
+</TcLicenseInfo>

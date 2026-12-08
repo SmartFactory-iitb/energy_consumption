@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <DUT Name="AlarmData" Id="{ad1deace-0c93-463a-8ed9-b70567dbf52c}">
+    <Declaration><![CDATA[TYPE AlarmData :
+STRUCT
+		Alarm_Date_Time			:STRING[19];
+		Alarm_Message			:STRING;
+		Alarm_Message_Hide		:BOOL;
+		Alarm_Cause_Input		:UINT;
+		Alarm_Class				:ENUM_EVENTCLASS;
+		Alarm_Class_String		: STRING[8];
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

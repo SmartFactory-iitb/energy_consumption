@@ -1,0 +1,392 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="Demo1_Prog" Id="{08b64ad3-9465-492f-a218-6bb95ed002df}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Demo1_Prog
+VAR
+	FP1: F_Trig;stop_Trig :F_Trig;btest1: BOOL;bit2: BOOL;
+	Timer0: TON; Timer1: TON;Timer2: TON;Timer3: TON;Timer4: TON;Timer5: TON;Timer10 :TON; Timer15 : TON; 
+	retval :BOOL ;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[ic	:= TRUE;
+stop_Trig(clk:=HMI_Stop);
+
+IF (CNY.Conveyor_Alarm) OR (EMG=FALSE) OR (HMI_Reset =TRUE)THEN //alarm flag of LEC 
+	HMI_Start :=0;
+	Tower_Green :=FALSE;
+	Tower_Orange :=FALSE;
+	Tower_Red :=TRUE;
+	Steps_Main:=500;
+END_IF
+IF stop_Trig.Q THEN
+	Steps_Resume :=Steps_Main;
+	Steps_Main := 600;
+END_IF
+IF (EMG) THEN
+	Tower_Green :=TRUE;
+	Tower_Red :=FALSE;
+	//Steps_main :=0;
+END_IF
+CASE Steps_Main  OF 
+0:
+	//IF EMG AND Clk1.Q THEN
+	IF EMG AND ic THEN
+		//IF EMG AND Clk2.Q THEN
+		MAG.Mag1PusherFwd :=FALSE;	MAG.Mag1PusherRev :=TRUE;
+		MAG.Mag2PusherFwd :=FALSE;	MAG.Mag2PusherRev :=TRUE;
+		MAG.Mag3PusherFwd :=FALSE;	MAG.Mag3PusherRev :=TRUE;
+		MAG.Mag4PusherFwd :=FALSE;	MAG.Mag4PusherRev :=TRUE;
+		MAG.Mag5PusherFwd :=FALSE;	MAG.Mag5PusherRev :=TRUE;
+		TT.TP1PusherFwd :=FALSE;	TT.TP1PusherRev :=TRUE;
+		CNY.InStp1Fwd:=FALSE;	CNY.InStp1Rev:=TRUE;	CNY.InStp2Fwd:=TRUE;	CNY.InStp2Rev:=FALSE;
+	    PP.PickPosCoil :=FALSE;  PP.PlacePosCoil :=TRUE; 
+ 		PP.VaccumOn :=FALSE;	PP.PressureOn :=FALSE;
+		CNY.Conveyor_ON :=FALSE;	
+		Steps_Main :=1;
+		END_IF
+1: 
+	//IF (HMI_Start =TRUE) THEN
+		Steps_Main :=2;
+		//Steps_Main :=10;
+//	END_IF		
+2: 
+	IF (FP1.Q) THEN
+	//btest1 :=1;
+	Steps_Main:=8;
+	END_IF
+
+8:  //check mag to unload
+	IF (var_Mag = 1) THEN Steps_Main:=10;		END_IF
+	IF (var_Mag = 2) THEN Steps_Main:=12;		END_IF
+	IF (var_Mag = 3) THEN Steps_Main:=14;		END_IF
+	IF (var_Mag = 4) THEN Steps_Main:=16;		END_IF
+	IF (var_Mag = 5) THEN Steps_Main:=18;		END_IF
+	
+10: // Mag1 OUT
+	Timer15(IN :=TRUE , PT :=T#1S);
+	IF (HMI_Start AND NOT HMI_Stop AND Timer15.Q =TRUE  AND MAG.MP1RevSen =TRUE AND MAG.MP2RevSen =TRUE AND MAG.MP3RevSen =TRUE AND MAG.MP4RevSen =TRUE AND MAG.MP5RevSen =TRUE AND NOT PP.PickPosSen) THEN 		
+		Timer15(IN:=FALSE);
+		MAG.Mag1PusherFwd :=1;MAG.Mag1PusherRev :=0; 
+		Steps_Main:=11;	
+		END_IF
+		
+11: // Mag1 IN
+	Timer0(IN :=TRUE, PT :=T#1S);
+	IF (Timer0.Q AND NOT HMI_Stop  AND MAG.MP1FwdSen =TRUE ) THEN 
+		Timer0(IN:=FALSE);
+		MAG.Mag1PusherFwd :=0;
+		MAG.Mag1PusherRev :=1;
+		var_Mag := 0;
+		Steps_Main:=20;	
+		END_IF
+12: // Mag2 OUT
+	Timer15(IN :=TRUE , PT :=T#1S);
+	IF (HMI_Start AND NOT HMI_Stop AND Timer15.Q =TRUE  AND MAG.MP1RevSen =TRUE AND MAG.MP2RevSen =TRUE AND MAG.MP3RevSen =TRUE AND MAG.MP4RevSen =TRUE AND MAG.MP5RevSen =TRUE AND NOT PP.PickPosSen) THEN 		
+		Timer15(IN:=FALSE);
+		MAG.Mag2PusherFwd :=1;MAG.Mag2PusherRev :=0; 
+		Steps_Main:=13;	
+		END_IF
+		
+13: // Mag2 IN
+	Timer0(IN :=TRUE, PT :=T#1S);
+	IF (Timer0.Q AND NOT HMI_Stop  AND MAG.MP2FwdSen =TRUE ) THEN 
+		Timer0(IN:=FALSE);
+		MAG.Mag2PusherFwd :=0;MAG.Mag2PusherRev :=1;
+		var_Mag := 0;
+		Steps_Main:=20;	
+		END_IF
+14: // Mag3 OUT
+	Timer15(IN :=TRUE , PT :=T#1S);
+	IF (HMI_Start AND NOT HMI_Stop AND Timer15.Q =TRUE  AND MAG.MP1RevSen =TRUE AND MAG.MP2RevSen =TRUE AND MAG.MP3RevSen =TRUE AND MAG.MP4RevSen =TRUE AND MAG.MP5RevSen =TRUE AND NOT PP.PickPosSen) THEN 		
+		Timer15(IN:=FALSE);
+		MAG.Mag3PusherFwd :=1;MAG.Mag3PusherRev :=0; 
+		Steps_Main:=15;	
+		END_IF
+		
+15: // Mag3 IN
+	Timer0(IN :=TRUE, PT :=T#1S);
+	IF (Timer0.Q AND NOT HMI_Stop  AND MAG.MP3FwdSen =TRUE ) THEN 
+		Timer0(IN:=FALSE);
+		MAG.Mag3PusherFwd :=0;MAG.Mag3PusherRev :=1;
+		var_Mag := 0;
+		Steps_Main:=20;	
+		END_IF
+
+16: // Mag4 OUT
+	Timer15(IN :=TRUE , PT :=T#1S);
+	IF (HMI_Start AND NOT HMI_Stop AND Timer15.Q =TRUE  AND MAG.MP1RevSen =TRUE AND MAG.MP2RevSen =TRUE AND MAG.MP3RevSen =TRUE AND MAG.MP4RevSen =TRUE AND MAG.MP5RevSen =TRUE AND NOT PP.PickPosSen) THEN 		
+		Timer15(IN:=FALSE);
+		MAG.Mag4PusherFwd :=1;MAG.Mag4PusherRev :=0; 
+		Steps_Main:=17;	
+		END_IF
+		
+17: // Mag4 IN
+	Timer0(IN :=TRUE, PT :=T#1S);
+	IF (Timer0.Q AND NOT HMI_Stop  AND MAG.MP4FwdSen =TRUE ) THEN 
+		Timer0(IN:=FALSE);
+		MAG.Mag4PusherFwd :=0;MAG.Mag4PusherRev :=1;
+		var_Mag := 0;
+		Steps_Main:=20;	
+		END_IF
+
+18: // Mag5 OUT
+	Timer15(IN :=TRUE , PT :=T#1S);
+	IF (HMI_Start AND NOT HMI_Stop AND Timer15.Q =TRUE  AND MAG.MP1RevSen =TRUE AND MAG.MP2RevSen =TRUE AND MAG.MP3RevSen =TRUE AND MAG.MP4RevSen =TRUE AND MAG.MP5RevSen =TRUE AND NOT PP.PickPosSen) THEN 		
+		Timer15(IN:=FALSE);
+		MAG.Mag5PusherFwd :=1;MAG.Mag5PusherRev :=0; 
+		Steps_Main:=19;	
+		END_IF
+		
+19: // Mag5 IN
+	Timer0(IN :=TRUE, PT :=T#1S);
+	IF (Timer0.Q AND NOT HMI_Stop  AND MAG.MP5FwdSen =TRUE ) THEN 
+		Timer0(IN:=FALSE);
+		MAG.Mag5PusherFwd :=0;MAG.Mag5PusherRev :=1;
+		var_Mag := 0;
+		Steps_Main:=20;	
+		END_IF		
+
+20: //Transfer table
+	Timer0(IN :=TRUE , PT :=T#3000MS);
+	IF (Timer0.Q AND MAG.MP1RevSen =TRUE AND MAG.MP2RevSen =TRUE AND MAG.MP3RevSen =TRUE AND MAG.MP4RevSen =TRUE AND MAG.MP5RevSen =TRUE AND TT.TP1RevSen AND NOT PP.PickPosSen AND NOT HMI_Stop ) THEN 
+		Timer0(IN:=FALSE);	
+		TT.TP1PusherRev:=0;
+		TT.TP1PusherFwd:=1;
+		Steps_Main :=21;
+	END_IF
+21:	
+	Timer0(IN :=TRUE , PT :=T#2000MS);
+	//IF (Timer0.Q AND NOT HMI_Stop ) THEN
+    IF (Timer0.Q AND TT.TP1FwdSen AND NOT HMI_Stop ) THEN 
+		Timer0(IN:=FALSE);
+		Steps_Main :=30;
+	END_IF
+
+30:     // Arm Activated
+		Timer2(IN :=TRUE , PT :=T#2000MS);
+		IF (Timer2.Q AND MAG.MP1RevSen AND NOT HMI_Stop ) THEN 
+		Timer2(IN:=FALSE);
+		PP.PickPosCoil :=1;
+		PP.PlacePosCoil :=0;
+		Steps_Main:=31;
+	END_IF;
+	
+31:
+	Timer2(IN :=TRUE, PT :=T#2S);
+	IF (Timer2.Q AND MAG.MP1RevSen AND PP.PickPosSen AND NOT HMI_Stop  ) THEN 
+		Timer2(IN:=FALSE);
+		PP.VaccumOn :=1;	
+		PP.PressureOn :=0;
+		Steps_Main :=32;
+	END_IF;
+	
+32:
+	Timer2(IN :=TRUE, PT :=T#3S);
+	IF (Timer2.Q AND NOT HMI_Stop ) THEN 
+		Timer2(IN:=FALSE);
+		TT.TP1PusherFwd:=0;
+	    TT.TP1PusherRev:=1;
+		Steps_Main :=33;
+	END_IF
+33:
+	CNY.Conveyor_ON :=FALSE; // conveyor OFF
+	Timer2(IN :=TRUE , PT :=T#3000MS);
+	IF (Timer2.Q AND PP.PickPosSen AND NOT HMI_Stop ) THEN 
+		Timer2(IN:=FALSE);
+		PP.PickPosCoil :=0;	PP.PlacePosCoil :=1;
+		Steps_Main:=34;
+	END_IF;
+34:	
+	Timer3(IN :=TRUE, PT :=T#3S);
+	IF (Timer3.Q AND MAG.MP1RevSen AND PP.PlacePosSen AND NOT HMI_Stop ) THEN 
+		Timer3(IN:=FALSE);
+		PP.VaccumOn :=0;	PP.PressureOn :=1;
+		Steps_Main :=35;
+	END_IF;
+35: 	
+		PP.PickPosCoil :=1;
+		PP.PlacePosCoil :=0;
+		Timer3(IN :=TRUE , PT :=T#100MS);
+		IF (Timer3.Q AND NOT HMI_Stop AND PP.CenterPosSen) THEN 
+		Timer3(IN:=FALSE );
+		PP.PickPosCoil :=0;	PP.PlacePosCoil :=0;	PP.VaccumOn :=0;	PP.PressureOn :=0;
+		Steps_Main:=40;
+		END_IF
+40:		//WORKPIECE TRAVELLING ON CONVEYOR 
+		Timer2(IN :=TRUE , PT :=T#20MS);
+		IF (Timer2.Q AND CNY.SEN1 AND NOT HMI_Stop ) THEN 
+		Timer2(IN:=FALSE );
+		CNY.InStp1Fwd :=1;	CNY.InStp1Rev :=0;	CNY.InStp2Fwd :=1;	CNY.InStp2Rev :=0;
+		Steps_Main:=41;
+		END_IF
+		
+41:		Timer3(IN :=TRUE , PT :=T#500MS);
+		IF (Timer3.Q  AND NOT HMI_Stop ) THEN 
+		Timer3(IN:=FALSE );
+		CNY.Conveyor_ON :=TRUE; // conveyor ON
+		CNY.InStp1Fwd :=0;	CNY.InStp1Rev :=1;
+		Steps_Main:=42;
+		END_IF
+42:
+		Timer2(IN :=TRUE , PT :=T#1S);
+		IF (Timer2.Q AND CNY.SEN2 AND NOT HMI_Stop ) THEN 
+		Timer2(IN:=FALSE );
+		CNY.InStp2Fwd :=0;	CNY.InStp2Rev :=1;	Manual_Done:=1;
+		Steps_Main:=43;
+		END_IF
+43:   
+		Timer3(IN :=TRUE , PT :=T#2S);
+		IF(Timer3.Q) THEN
+		Timer3(IN:=FALSE );
+		CNY.Conveyor_ON :=FALSE;
+		Steps_Main:=1;
+		END_IF
+500:
+		HMI_Alarm :=TRUE;	
+		CNY.Conveyor_ON :=FALSE;  // CONVEYOR OFF	
+		MAG.Mag1PusherFwd :=FALSE;
+		MAG.Mag2PusherFwd :=FALSE;
+		MAG.Mag3PusherFwd :=FALSE;
+		MAG.Mag4PusherFwd :=FALSE;
+		MAG.Mag5PusherFwd :=FALSE;
+		TT.TP1PusherFwd :=FALSE;
+		PP.PickPosCoil :=FALSE;
+		PP.PlacePosCoil :=FALSE;
+		PP.VaccumOn :=FALSE;
+		PP.PressureOn :=FALSE;
+		CNY.InStp1Fwd:=FALSE;
+		CNY.InStp2Rev:=FALSE;
+		PP.PickPosCoil :=FALSE;  // TRUE
+		PP.PlacePosCoil :=TRUE;  //FALSE
+	
+	IF(NOT EMG) THEN
+		MAG.Mag1PusherRev :=FALSE;
+		MAG.Mag2PusherFwd :=FALSE;
+		MAG.Mag3PusherFwd :=FALSE;
+		MAG.Mag4PusherFwd :=FALSE;
+		MAG.Mag5PusherFwd :=FALSE;
+		TT.TP1PusherRev :=FALSE;
+		CNY.InStp1Rev:=FALSE;
+		CNY.InStp2Fwd:=FALSE; //
+		
+	END_IF
+	IF( HMI_Reset )THEN 
+			MAG.Mag1PusherRev :=TRUE;
+			MAG.Mag2PusherRev :=TRUE;
+			MAG.Mag3PusherRev :=TRUE;
+			MAG.Mag4PusherRev :=TRUE;
+			MAG.Mag5PusherRev :=TRUE;
+			
+			TT.TP1PusherRev :=TRUE;
+			CNY.InStp1Rev:=TRUE;
+			CNY.InStp2Fwd:=TRUE; //
+			Steps_Main :=501;
+	END_IF
+501:
+		HMI_Alarm :=FALSE;	
+		Timer10(IN :=TRUE , PT :=T#2S);
+		IF (Timer10.Q =TRUE ) THEN 
+			Timer10(IN:=FALSE);
+			CNY.Conveyor_ON :=TRUE;	
+			Steps_Main :=502;	
+		END_IF
+		
+502: 
+		Timer0(IN :=TRUE, PT :=T#200MS);
+		IF Timer0.Q  THEN 
+			Timer0(IN:=FALSE);
+			Steps_Main :=0;
+		END_IF
+600:	
+		CNY.Conveyor_ON :=FALSE;	
+		IF HMI_Start THEN
+			Steps_Main :=Steps_Resume;
+			CNY.Conveyor_ON :=TRUE;	
+		END_IF
+END_CASE]]></ST>
+    </Implementation>
+    <LineIds Name="Demo1_Prog">
+      <LineId Id="30" Count="0" />
+      <LineId Id="335" Count="0" />
+      <LineId Id="291" Count="0" />
+      <LineId Id="31" Count="6" />
+      <LineId Id="39" Count="3" />
+      <LineId Id="343" Count="3" />
+      <LineId Id="48" Count="6" />
+      <LineId Id="56" Count="0" />
+      <LineId Id="58" Count="0" />
+      <LineId Id="60" Count="0" />
+      <LineId Id="62" Count="0" />
+      <LineId Id="64" Count="0" />
+      <LineId Id="66" Count="0" />
+      <LineId Id="70" Count="0" />
+      <LineId Id="72" Count="0" />
+      <LineId Id="74" Count="1" />
+      <LineId Id="77" Count="10" />
+      <LineId Id="405" Count="2" />
+      <LineId Id="412" Count="0" />
+      <LineId Id="415" Count="0" />
+      <LineId Id="418" Count="0" />
+      <LineId Id="421" Count="0" />
+      <LineId Id="410" Count="0" />
+      <LineId Id="400" Count="0" />
+      <LineId Id="89" Count="0" />
+      <LineId Id="91" Count="0" />
+      <LineId Id="289" Count="0" />
+      <LineId Id="426" Count="0" />
+      <LineId Id="379" Count="0" />
+      <LineId Id="372" Count="0" />
+      <LineId Id="402" Count="0" />
+      <LineId Id="447" Count="0" />
+      <LineId Id="463" Count="0" />
+      <LineId Id="448" Count="2" />
+      <LineId Id="545" Count="0" />
+      <LineId Id="533" Count="0" />
+      <LineId Id="452" Count="1" />
+      <LineId Id="464" Count="4" />
+      <LineId Id="470" Count="7" />
+      <LineId Id="534" Count="0" />
+      <LineId Id="479" Count="0" />
+      <LineId Id="458" Count="0" />
+      <LineId Id="480" Count="4" />
+      <LineId Id="486" Count="7" />
+      <LineId Id="535" Count="0" />
+      <LineId Id="495" Count="0" />
+      <LineId Id="446" Count="0" />
+      <LineId Id="515" Count="0" />
+      <LineId Id="499" Count="4" />
+      <LineId Id="505" Count="7" />
+      <LineId Id="536" Count="0" />
+      <LineId Id="514" Count="0" />
+      <LineId Id="497" Count="1" />
+      <LineId Id="516" Count="4" />
+      <LineId Id="537" Count="0" />
+      <LineId Id="523" Count="6" />
+      <LineId Id="531" Count="0" />
+      <LineId Id="538" Count="0" />
+      <LineId Id="496" Count="0" />
+      <LineId Id="532" Count="0" />
+      <LineId Id="112" Count="0" />
+      <LineId Id="114" Count="9" />
+      <LineId Id="293" Count="0" />
+      <LineId Id="124" Count="10" />
+      <LineId Id="137" Count="24" />
+      <LineId Id="163" Count="0" />
+      <LineId Id="166" Count="5" />
+      <LineId Id="173" Count="8" />
+      <LineId Id="183" Count="6" />
+      <LineId Id="193" Count="7" />
+      <LineId Id="202" Count="6" />
+      <LineId Id="211" Count="12" />
+      <LineId Id="354" Count="3" />
+      <LineId Id="224" Count="11" />
+      <LineId Id="358" Count="3" />
+      <LineId Id="236" Count="6" />
+      <LineId Id="363" Count="3" />
+      <LineId Id="362" Count="0" />
+      <LineId Id="243" Count="25" />
+      <LineId Id="5" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

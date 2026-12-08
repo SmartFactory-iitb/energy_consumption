@@ -1,0 +1,233 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="Auto1_Prog" Id="{c3d0e2ab-6e75-4bde-b456-3b19816c651b}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Auto1_Prog
+VAR
+	Timer0: TON;
+	Timer1: TON;
+	Timer2: TON;
+	Timer3: TON;
+	Timer4: TON;
+	Timer5: TON;
+	stop_Trig :F_Trig;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[stop_Trig(clk:=HMI_Stop);
+ic	:= TT.TP1RevSen AND TT.TP2RevSen  AND VM.CoverUpSen ;
+
+
+AutoNext_Prog();
+IF (VM.Lec_Alarm) OR (EMG=FALSE) OR (HMI_Reset =TRUE)THEN
+	HMI_Start :=0;
+	Tower_Green :=FALSE;
+	Tower_Red :=TRUE;
+	Steps_Auto :=500;
+END_IF
+
+IF stop_Trig.Q THEN
+	Steps_Resume :=Steps_Auto ;
+	Steps_Auto  := 600;
+END_IF
+
+IF (EMG=TRUE) THEN
+	Tower_Green :=TRUE;
+	Tower_Red :=FALSE;
+END_IF
+
+CASE Steps_Auto  OF 
+0:
+	
+	IF EMG AND ic THEN
+		
+		TT.TP1PusherFwd :=FALSE;
+		TT.TP1PusherRev :=TRUE;
+		TT.TP2PusherFwd :=FALSE;
+		TT.TP2PusherRev :=FALSE;
+		CNY.InStp1Fwd:=FALSE;
+		CNY.InStp1Rev:=TRUE;
+		CNY.InStp2Fwd:=FALSE;
+		CNY.InStp2Rev:=TRUE;
+		CNY.OutStp1Fwd:=FALSE;
+		CNY.OutStp1Rev:=TRUE;
+		CNY.OutStp2Fwd:=TRUE;//
+		CNY.OutStp2Rev:=FALSE;
+		CNY.Stp1Down:=FALSE;
+		CNY.Stp1Up:=TRUE;
+		CNY.Stp2Down:=TRUE;
+		CNY.Stp2Up:=FALSE;
+		VM.CoverUpCoil:=TRUE;     
+		VM.CoverDownCoil:=FALSE;    
+		PP.PickPosCoil :=TRUE;
+		PP.PlacePosCoil :=FALSE;
+		PP.VaccumOn :=FALSE;
+		PP.PressureOn :=FALSE;
+		CNY.Conveyor1_ON  :=1;
+		CNY.Conveyor2_ON  :=1;
+		CNY.RampStp1Up:=0;
+		CNY.RampStp1Down:=1;
+		CNY.RampStp2Up:=0;
+		CNY.RampStp2Down:=1;	
+		Steps_Auto :=1;	
+	END_IF
+	
+
+1: //goes to 10
+	Timer5(IN :=TRUE , PT :=T#2S);
+	IF (Timer5.Q =TRUE ) THEN 
+		Timer5(IN:=FALSE);
+		CNY.Conveyor1_ON :=FALSE;
+		CNY.Conveyor2_ON :=FALSE;
+		Steps_Auto :=10;
+	END_IF
+3: ;
+
+10:	// Material IN
+	Timer1(IN :=TRUE, PT :=T#1S);
+	IF (Timer1.Q AND CNY.SEN5  AND NOT HMI_Stop ) THEN
+	Timer1(IN:=FALSE);
+	Steps_Auto :=1000;	
+	END_IF
+
+1000:
+     // calling AutoNext_Prog
+	 Steps_Next :=1;
+	 Steps_Auto :=10;
+
+500: 	
+		HMI_Alarm :=TRUE;
+		CNY.Conveyor1_ON :=0;  // CONVEYOR OFF	
+		CNY.Conveyor2_ON :=0;  // CONVEYOR OFF	
+		TT.TP1PusherFwd :=0;
+		TT.TP2PusherFwd :=0;
+		PP.PickPosCoil :=0;
+		PP.PlacePosCoil :=0;
+		PP.VaccumOn :=0;
+		PP.PressureOn :=0;
+		CNY.InStp1Fwd:=0;
+		CNY.InStp2Rev:=0;
+		CNY.OutStp1Fwd:=0;
+		CNY.OutStp1Rev:=0;
+		CNY.OutStp2Rev:=0;
+		CNY.Stp1Up:=1;
+		CNY.Stp2Up:=0; 
+	IF(NOT EMG) THEN
+		TT.TP1PusherRev :=0;
+		TT.TP2PusherRev :=0;
+		CNY.InStp1Rev:=0;
+		CNY.InStp2Fwd:=0; 
+		CNY.OutStp2Fwd:=0;
+		CNY.Stp1Down:=0;
+		CNY.Stp2Down:=0;
+		VM.CoverDownCoil :=0;	
+	
+	END_IF
+	IF( HMI_Reset )THEN 
+				
+			HMI_Alarm :=0;
+			TT.TP1PusherRev :=1;
+			TT.TP2PusherRev :=1;
+			CNY.InStp1Rev:=1;
+			CNY.InStp2Fwd:=0; //
+			CNY.OutStp2Fwd:=1;//
+			CNY.Stp1Down:=0;
+			CNY.Stp2Down:=1;
+			VM.CoverUpCoil :=1;
+			Steps_Auto :=501;	
+ END_IF
+501: 
+	HMI_Alarm :=FALSE;
+	Timer1(IN :=TRUE , PT :=T#2S);
+	IF (Timer1.Q) THEN 
+		Timer1(IN:=FALSE);
+		CNY.Conveyor1_ON :=TRUE;	
+		Steps_Auto:=502;
+	END_IF
+	
+502:	
+	Timer0(IN :=TRUE, PT :=T#1S);
+	IF Timer0.Q  THEN 
+		Timer0(IN:=FALSE);
+		Steps_Auto :=0;
+		END_IF;
+600:	
+		IF HMI_Start THEN
+			Steps_Auto :=Steps_Resume;
+		END_IF
+
+			
+
+END_CASE;]]></ST>
+    </Implementation>
+    <LineIds Name="Auto1_Prog">
+      <LineId Id="109" Count="0" />
+      <LineId Id="769" Count="0" />
+      <LineId Id="1493" Count="2" />
+      <LineId Id="773" Count="5" />
+      <LineId Id="1021" Count="3" />
+      <LineId Id="1020" Count="0" />
+      <LineId Id="782" Count="3" />
+      <LineId Id="424" Count="0" />
+      <LineId Id="322" Count="0" />
+      <LineId Id="112" Count="0" />
+      <LineId Id="787" Count="3" />
+      <LineId Id="1084" Count="0" />
+      <LineId Id="1063" Count="20" />
+      <LineId Id="796" Count="0" />
+      <LineId Id="1429" Count="0" />
+      <LineId Id="1507" Count="2" />
+      <LineId Id="1506" Count="0" />
+      <LineId Id="1430" Count="0" />
+      <LineId Id="298" Count="0" />
+      <LineId Id="303" Count="0" />
+      <LineId Id="1242" Count="0" />
+      <LineId Id="550" Count="0" />
+      <LineId Id="114" Count="2" />
+      <LineId Id="1085" Count="0" />
+      <LineId Id="1460" Count="0" />
+      <LineId Id="119" Count="1" />
+      <LineId Id="1461" Count="0" />
+      <LineId Id="1463" Count="0" />
+      <LineId Id="121" Count="1" />
+      <LineId Id="1258" Count="0" />
+      <LineId Id="1263" Count="0" />
+      <LineId Id="1260" Count="1" />
+      <LineId Id="1511" Count="0" />
+      <LineId Id="1473" Count="0" />
+      <LineId Id="1576" Count="2" />
+      <LineId Id="1280" Count="0" />
+      <LineId Id="58" Count="0" />
+      <LineId Id="899" Count="0" />
+      <LineId Id="1086" Count="0" />
+      <LineId Id="1544" Count="0" />
+      <LineId Id="901" Count="0" />
+      <LineId Id="903" Count="12" />
+      <LineId Id="917" Count="0" />
+      <LineId Id="919" Count="5" />
+      <LineId Id="1087" Count="0" />
+      <LineId Id="1107" Count="0" />
+      <LineId Id="925" Count="3" />
+      <LineId Id="1088" Count="0" />
+      <LineId Id="930" Count="5" />
+      <LineId Id="1108" Count="0" />
+      <LineId Id="940" Count="0" />
+      <LineId Id="99" Count="0" />
+      <LineId Id="1010" Count="0" />
+      <LineId Id="1006" Count="0" />
+      <LineId Id="1109" Count="0" />
+      <LineId Id="1003" Count="2" />
+      <LineId Id="1008" Count="0" />
+      <LineId Id="101" Count="0" />
+      <LineId Id="1007" Count="0" />
+      <LineId Id="102" Count="0" />
+      <LineId Id="1009" Count="0" />
+      <LineId Id="105" Count="3" />
+      <LineId Id="1089" Count="0" />
+      <LineId Id="1092" Count="2" />
+      <LineId Id="1177" Count="0" />
+      <LineId Id="1170" Count="0" />
+      <LineId Id="1169" Count="0" />
+      <LineId Id="53" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

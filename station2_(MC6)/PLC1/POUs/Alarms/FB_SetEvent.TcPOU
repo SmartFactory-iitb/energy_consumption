@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <POU Name="FB_SetEvent" Id="{1a208970-ad53-4080-9609-44bf0cda258c}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_SetEvent
+VAR_INPUT
+	EventActive	: BOOL;
+		EventID		: INT;
+		sMessage	: STRING(255);
+		EventClass: ENUM_EVENTCLASS;
+END_VAR
+VAR_OUTPUT
+END_VAR
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Alarm_Event[EventID] 				:= EventActive;
+Alarm_Message_Constant[EventID] 	:= sMessage;
+Alarm_Event_Class[EventID]		:= EventClass;]]></ST>
+    </Implementation>
+    <LineIds Name="FB_SetEvent">
+      <LineId Id="3" Count="1" />
+      <LineId Id="2" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

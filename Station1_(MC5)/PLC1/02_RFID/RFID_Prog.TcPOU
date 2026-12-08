@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="RFID_Prog" Id="{30eb8d75-cd32-4788-adfa-3780a40f7c04}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM RFID_Prog
+VAR
+	icounter : INT :=0;
+	Rfid_Timer :TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+IF Rfid1_ReadSuccess THEN
+	Steps_Rfid1 := 1;
+END_IF
+
+CASE Steps_Rfid1 OF
+	0: 
+	;
+	1: 
+ 	//Rfid1_ReadSuccess:= FALSE;
+	ID1_Read :=1;
+		FOR icounter :=0 TO 7 DO
+			RFID1_Id[icounter]:=GVL.RFID1_DataIn[icounter];
+			END_FOR
+			
+		//ID1 :=(RFID1_Id[0]*256)+ RFID1_Id[1];
+		//id:=UDINT_TO_STRING(ID1)
+		Steps_Rfid1 :=0;	
+
+END_CASE
+
+IF Rfid2_ReadSuccess THEN
+	Steps_Rfid2 := 1;
+END_IF
+
+CASE Steps_Rfid2 OF
+	0: 
+	;
+	1: //Rfid2_ReadSuccess:= FALSE;
+		ID2_Read :=1;
+			FOR icounter :=0 TO 7 DO
+			RFID2_Id[icounter]:=GVL.RFID2_DataIn[icounter];
+			END_FOR
+			Steps_Rfid2 :=0;
+			//ID2 :=(RFID1_Id[0]*256)+ RFID1_Id[1];
+	
+	END_CASE
+
+Rfid_Timer(IN :=Rfid_readbit , PT :=T#1S);
+		IF (Rfid_Timer.Q)THEN 
+			//Rfid_Timer(IN:=FALSE);
+			RFID_readbit:=0;
+		END_IF
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="RFID_Prog">
+      <LineId Id="11" Count="43" />
+      <LineId Id="5" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

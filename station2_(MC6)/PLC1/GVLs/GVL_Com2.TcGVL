@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <GVL Name="GVL_Com2" Id="{0132aa1f-274d-46fa-8092-0cbe504067e0}">
+    <Declaration><![CDATA[
+VAR_GLOBAL
+	in_Data2 AT %I* : ARRAY[1..4] OF BOOL;
+	Out_Data2 AT %Q* : ARRAY[1..4] OF BOOL;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

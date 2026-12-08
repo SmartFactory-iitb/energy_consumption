@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <POU Name="HWInit_Prog" Id="{5816f282-66f5-4abc-a8a0-de1ac87cdcc9}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM HWInit_Prog
+VAR
+Timer0 : TON;	
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[Ex260_Init();
+Lec_Init();
+Pneu_Energy();
+]]></ST>
+    </Implementation>
+    <LineIds Name="HWInit_Prog">
+      <LineId Id="172" Count="1" />
+      <LineId Id="162" Count="0" />
+      <LineId Id="121" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

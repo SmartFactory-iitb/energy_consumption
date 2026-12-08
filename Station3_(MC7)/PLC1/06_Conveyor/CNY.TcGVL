@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <GVL Name="CNY" Id="{6b91f6de-c413-415f-bd0b-cf642b217d64}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	InStp1Fwd :BOOL;	//ex260-out
+	InStp1Rev :BOOL;	//ex260-out
+	InStp2Fwd :BOOL;	//ex260-out
+	InStp2Rev :BOOL;	//ex260-out
+	OutStp1Fwd :BOOL;	//ex260-out
+	OutStp1Rev :BOOL;	//ex260-out
+	OutStp2Fwd :BOOL;	//ex260-out
+	OutStp2Rev :BOOL;	//ex260-out
+	Stp1Up :BOOL;		//ex260-out // I+
+	Stp1Down :BOOL;		//ex260-out  //I-
+	Stp2Up :BOOL;		//ex260-out
+	Stp2Down :BOOL;		//ex260-out
+	RampStp1Up :BOOL;	//ex260-out
+	RampStp1Down :BOOL;	//ex260-out
+	RampStp2Up :BOOL;	//ex260-out
+	RampStp2Down :BOOL;	//ex260-out
+	
+	InStp1FwdSen AT %I*:BOOL; 	//e1
+	InStp1RevSen AT %I*:BOOL;  	//e0
+	InStp2FwdSen AT %I*:BOOL;	//f1
+	InStp2RevSen AT %I*:BOOL;	//f0
+	OutStp1FwdSen AT %I*:BOOL;	//g1
+	OutStp1RevSen AT %I*:BOOL;  //g0
+	OutStp2FwdSen AT %I*:BOOL;	//h1
+	OutStp2RevSen AT %I*:BOOL;	//h0
+	
+	Stp1UpSen AT %I* :BOOL;		//i1
+	Stp1DownSen AT %I* :BOOL;	//i0	
+	Stp2UpSen AT %I* :BOOL;		//j1
+	Stp2DownSen AT %I* :BOOL;	//j0	
+	RampStp1UpSen AT %I* :BOOL;		//k1
+	RampStp1DownSen AT %I* :BOOL;	//k0
+	RampStp2UpSen AT %I* :BOOL;		//l1
+	RampStp2DownSen AT %I* :BOOL;	//l0
+	
+	FioSEN1 AT %I* :BOOL;	// photosensor  //EL1809.2.12
+	SEN2 AT %I* :BOOL;	//	photosensor  //EL1809.2.13
+	SEN3 AT %I* :BOOL;	//photosensor  //EL1809.2.14
+	SEN4 AT %I* :BOOL;	//photosensor   //EL1809.2.15
+	SEN5 AT %I* :BOOL;	//photosensor  iolink
+	
+	Conveyor2_ON AT %Q* :BOOL;  //EL2809.1.8
+	Conveyor1_Alarm AT %I* :BOOL;   //EL1809.3.
+	Conveyor1_ON AT %Q* :BOOL;  //EL2809.1.1 1
+	Conveyor2_Alarm AT %I* :BOOL;   //EL1809.3.2
+	//Conveyor_Speed AT %Q* :BOOL; //analog ouput
+ 	
+	
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

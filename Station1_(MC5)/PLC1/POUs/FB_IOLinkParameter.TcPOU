@@ -1,0 +1,695 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="FB_IOLinkParameter" Id="{15657499-5a58-4314-810e-0f54ef383ece}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_IOLinkParameter
+VAR_INPUT
+	str_I_NETID				: STRING;				//AOE NETID from the EL6224
+	w_I_PORT  				: WORD;					//Portnumber; Port1 : 0x1000; Port2: 0x1001; Port3: 0x1002; Port4: 0x1003
+	dw_I_IDXGRP_IO_LINK  	: DWORD; 				//Indexgroup of the ADS command; always 0xF302
+	b_I_ReadConfiguration	: BOOL;					//Start Read IO-Link Parameter; positive edge
+	b_I_WriteConfiguration	: BOOL;					//Start Write IO-Link Parameter; positive edge
+END_VAR
+VAR_OUTPUT
+	b_O_ReadConfiguration_finish	: BOOL;			//Reading of IO-Link Parameter finished
+	b_O_ReadConfiguration_busy		: BOOL;			//Reading of IO-Link Parameter in process
+	b_O_WriteConfiguration_finish	: BOOL;			//Writing of IO-Link Parameter finished
+	b_O_WriteConfiguration_busy		: BOOL;			//Writing of IO-Link Parameter in process
+END_VAR
+VAR
+InDataVendorName 			: STRING[32];
+	InDataVendorText 			: STRING[64];
+	InDataProductName 			: STRING[32];
+	InDataProductID 			: STRING[32];
+	InDataProductText 			: STRING[64];
+	InDataSerialNumber 			: STRING[32];
+	InDataHardwareRevision		: STRING[32];
+	InDataFirmwareRevision		: STRING[64];
+	InDataTagType				: BYTE;
+	InDataEasyMode				: BYTE;
+	InDataReadTask				: ARRAY[0..4] OF BYTE;
+	InDataWriteTask				: ARRAY[0..3] OF BYTE;	
+	InDataDeviceStatus			: BYTE;	
+	InDataDetailedDeviceStatus	: ARRAY[0..2] OF BYTE;
+	InDataDeviceAccessLocks		: WORD	:= 16#0;//ARRAY[0..1] OF BYTE;
+	
+	//OutDataTagType				: BYTE := 16#14;
+OutDataTagType				: BYTE := 16#15;  // tag type 21
+	OutDataEasyMode				: BYTE := 16#80;
+	//OutDataReadTask				: ARRAY[0..4] OF BYTE 	:= [16#00,16#08,16#00,16#00,16#80];	
+	OutDataReadTask				: ARRAY[0..4] OF BYTE 	:= [16#00,16#1C,16#00,16#00,16#00];	// autstart off-user area read- 12 bytes read
+	OutDataWriteTask			: ARRAY[0..3] OF BYTE	:= [16#00,16#1C,16#00,16#00];	// user area- 12 bytes write
+	OutDataDeviceAccessLocks	: WORD	:= 16#0;//ARRAY[0..1] OF BYTE;
+	
+	Parameter1_finish			: BOOL	:= FALSE;
+	Parameter2_finish			: BOOL	:= FALSE;
+	Parameter3_finish			: BOOL	:= FALSE;
+	Parameter4_finish			: BOOL	:= FALSE;
+	Parameter5_finish			: BOOL	:= FALSE;
+	Parameter6_finish			: BOOL	:= FALSE;
+	Parameter7_finish			: BOOL	:= FALSE;
+	Parameter8_finish			: BOOL	:= FALSE;
+	Parameter9_finish			: BOOL	:= FALSE;
+	Parameter10_finish			: BOOL	:= FALSE;
+	Parameter11_finish			: BOOL	:= FALSE;
+	Parameter12_finish			: BOOL	:= FALSE;
+	Parameter13_finish			: BOOL	:= FALSE;
+	Parameter14_finish			: BOOL	:= FALSE;
+	Parameter15_finish			: BOOL	:= FALSE;
+	
+	Parameter1Write_finish		: BOOL	:= FALSE;
+	Parameter2Write_finish 		: BOOL := FALSE;
+	Parameter3Write_finish 		: BOOL := FALSE;	
+	Parameter4Write_finish 		: BOOL := FALSE;
+	Parameter5Write_finish 		: BOOL := FALSE;
+	
+	FTRIG_ParamRead				: F_TRIG;
+	FTRIG_ParamWrite			: F_TRIG;		
+	
+	TimerWrite1					: TON	:= (PT := T#1MS);
+	TimerWrite2					: TON	:= (PT := T#1MS);	
+	TimerWrite3					: TON	:= (PT := T#1MS);		
+	TimerWrite4					: TON	:= (PT := T#1MS);	
+	TimerWrite5					: TON	:= (PT := T#1MS);
+	
+	ParameterRead				: ADSREAD	:= ( TMOUT := DEFAULT_ADS_TIMEOUT );
+	ParameterWrite              : ADSWrite  := ( TMOUT := DEFAULT_ADS_TIMEOUT );
+	
+	CaseCounter					: INT;
+	CaseCounterWrite			: INT;
+	ParamReadStart				: BOOL	:= FALSE;
+	
+	ParamReadStart1				: BOOL	:= FALSE;
+	ParamReadStart2				: BOOL	:= FALSE;
+	ParamReadStart3				: BOOL	:= FALSE;
+	ParamReadStart4				: BOOL	:= FALSE;
+	ParamReadStart5				: BOOL	:= FALSE;
+	ParamReadStart6				: BOOL	:= FALSE;
+	ParamReadStart7				: BOOL	:= FALSE;
+	ParamReadStart8				: BOOL	:= FALSE;
+	ParamReadStart9				: BOOL	:= FALSE;
+	ParamReadStart10			: BOOL	:= FALSE;
+	ParamReadStart11			: BOOL	:= FALSE;
+	ParamReadStart12			: BOOL	:= FALSE;	
+	ParamReadStart13			: BOOL	:= FALSE;
+	ParamReadStart14			: BOOL	:= FALSE;
+	ParamReadStart15			: BOOL	:= FALSE;
+
+//	ParamStartWrite				: BOOL;
+//	ParamReadBusy				: BOOL;
+	
+	ParamReadBusy1				: BOOL 	:= FALSE; 
+	ParamReadBusy2				: BOOL	:= FALSE;	
+	ParamReadBusy3				: BOOL 	:= FALSE; 
+	ParamReadBusy4				: BOOL	:= FALSE;
+	ParamReadBusy5				: BOOL 	:= FALSE; 
+	ParamReadBusy6				: BOOL	:= FALSE;	
+	ParamReadBusy7				: BOOL 	:= FALSE; 
+	ParamReadBusy8				: BOOL	:= FALSE;
+	ParamReadBusy9				: BOOL	:= FALSE;	
+	ParamReadBusy10				: BOOL 	:= FALSE; 
+	ParamReadBusy11				: BOOL	:= FALSE;
+	ParamReadBusy12				: BOOL 	:= FALSE; 
+	ParamReadBusy13				: BOOL	:= FALSE;	
+	ParamReadBusy14				: BOOL 	:= FALSE; 
+	ParamReadBusy15				: BOOL	:= FALSE;
+	
+	ParamWriteBusy1				: BOOL 	:= FALSE;
+	ParamWriteBusy2				: BOOL	:= FALSE;
+	ParamWriteBusy3				: BOOL	:= FALSE;	
+	ParamWriteBusy4				: BOOL	:= FALSE;
+	ParamWriteBusy5				: BOOL	:= FALSE;
+	ParamStartWrite				: BOOL	:= FALSE;
+	ParamStartWrite2			: BOOL 	:= FALSE;
+	ParamStartWrite3			: BOOL	:= FALSE;
+	ParamStartWrite4			: BOOL	:= FALSE;
+	ParamStartWrite5			: BOOL	:= FALSE;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+#############################################################################################
+Function Block for IQT1-...-IO-V1 for IO-Link Parameter configuration
+#############################################################################################
+*)
+
+IF b_I_ReadConfiguration
+	THEN ParamReadStart := TRUE;
+		CaseCounter := 16#1;
+		b_I_ReadConfiguration := FALSE;
+		b_O_ReadConfiguration_busy := TRUE;
+		b_O_ReadConfiguration_finish := FALSE;
+END_IF
+
+ CASE CaseCounter OF
+1:	ParameterRead(	READ:= FALSE, );	//Test
+	ParameterRead(		//ParameterRead1(	
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,
+	IDXOFFS:= 16#00100000, 
+	LEN:= 32, 
+	DESTADDR:= ADR(InDataVendorName), 
+	READ:= ParamReadStart, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy1 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart := FALSE;
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy1);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter1_finish := TRUE;
+	END_IF
+			
+2:	ParameterRead(	READ:= FALSE, );	//ParameterRead1(	READ:= FALSE, );
+	ParameterRead(						//ParameterRead2(	
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,
+	IDXOFFS:= 16#00110000, 
+	LEN:= 64, 
+	DESTADDR:= ADR(InDataVendorText) , 
+	READ:= ParamReadStart2, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy2 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart2 := TRUE;
+
+	FTRIG_ParamRead (CLK := ParamReadBusy2);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter2_finish := TRUE;
+	END_IF	
+		
+3:	ParameterRead(	READ:= FALSE, );		//ParameterRead2(	READ:= FALSE, );
+	ParameterRead(							//ParameterRead3(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#00120000, 
+	LEN:= 32, 
+	DESTADDR:= ADR(InDataProductName) , 
+	READ:= ParamReadStart3, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy3 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart3 := TRUE;
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy3);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter3_finish := TRUE;
+	END_IF
+	
+4:	ParameterRead(	READ:= FALSE, );		//ParameterRead3(	READ:= FALSE, );
+	ParameterRead(							//ParameterRead4(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#00130000, 
+	LEN:= 32, 
+	DESTADDR:= ADR(InDataProductID) , 
+	READ:= ParamReadStart4, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy4 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart4 := TRUE;
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy4);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter4_finish := TRUE;
+	END_IF
+	
+5:	ParameterRead(	READ:= FALSE, );		//ParameterRead4(	READ:= FALSE, );
+	ParameterRead(							//ParameterRead5(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#00140000, 
+	LEN:= 64, 
+	DESTADDR:= ADR(InDataProductText) , 
+	READ:= ParamReadStart5, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy5 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart5 := TRUE;
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy5);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter5_finish := TRUE;
+	END_IF		
+	
+6:	ParameterRead(	READ:= FALSE, );		//ParameterRead5(	READ:= FALSE, );
+	ParameterRead(							//ParameterRead6(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#00150000, 
+	LEN:= 32, 
+	DESTADDR:= ADR(InDataSerialNumber) , 
+	READ:= ParamReadStart6, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy6 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart6 := TRUE;
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy6);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter6_finish := TRUE;
+	END_IF
+
+7:	ParameterRead(	READ:= FALSE, );		//ParameterRead6(	READ:= FALSE, );
+	ParameterRead(							//ParameterRead7(
+	NETID := str_I_NETID,	
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,
+	IDXOFFS:= 16#00160000, 
+	LEN:= 32, 
+	DESTADDR:= ADR(InDataHardwareRevision) , 
+	READ:= ParamReadStart7, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy7 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart7 := TRUE;
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy7);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter7_finish := TRUE;
+	END_IF	
+
+8:	ParameterRead(	READ:= FALSE, );		//ParameterRead7(	READ:= FALSE, );
+	ParameterRead(							//ParameterRead8(
+	NETID := str_I_NETID,	
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,
+	IDXOFFS:= 16#00170000, 
+	LEN:= 64, 
+	DESTADDR:= ADR(InDataFirmwareRevision) , 
+	READ:= ParamReadStart8, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy8 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart8 := TRUE;
+
+	FTRIG_ParamRead (CLK := ParamReadBusy8);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter8_finish := TRUE;
+	END_IF	
+	
+9:	ParameterRead(	READ:= FALSE, );		//ParameterRead8(	READ:= FALSE, );
+	ParameterRead(							//ParameterRead9(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#00C90000, 
+	LEN:= 1, 
+	DESTADDR:= ADR(InDataTagType) , 
+	READ:= ParamReadStart9, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy9 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart9 := TRUE;	
+
+	FTRIG_ParamRead (CLK := ParamReadBusy9);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter9_finish := TRUE;
+	END_IF
+		
+10:	ParameterRead(	READ:= FALSE, );		//ParameterRead9(	READ:= FALSE, );
+	ParameterRead(						//ParameterRead10(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#00CB0000, 
+	LEN:= 1, 
+	DESTADDR:= ADR(InDataEasyMode) , 
+	READ:= ParamReadStart10, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy10 , 
+	ERR=> , 
+	ERRID=> );	
+	ParamReadStart10 := TRUE;
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy10);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter10_finish := TRUE;
+	END_IF
+	
+11:	ParameterRead(	READ:= FALSE, );		//ParameterRead10(	READ:= FALSE, );
+	ParameterRead(							//ParameterRead11(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#00CC0000, 
+	LEN:= 5, 
+	DESTADDR:= ADR(InDataReadTask) , 
+	READ:= ParamReadStart11, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy11 , 
+	ERR=> , 
+	ERRID=> );	
+	ParamReadStart11 := TRUE;
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy11);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter11_finish := TRUE;
+	END_IF
+	
+12:	ParameterRead(	READ:= FALSE, );		//ParameterRead11(	READ:= FALSE, );
+	ParameterRead(						//ParameterRead12(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#00CD0000, 
+	LEN:= 4, 
+	DESTADDR:= ADR(InDataWriteTask) , 
+	READ:= ParamReadStart12, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy12 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart12 := TRUE;	
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy12);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter12_finish := TRUE;
+	END_IF
+	
+13:	ParameterRead(	READ:= FALSE, );		//ParameterRead12(	READ:= FALSE, );
+	ParameterRead(						//ParameterRead13(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#00240000, 
+	LEN:= 1, 
+	DESTADDR:= ADR(InDataDeviceStatus) , 
+	READ:= ParamReadStart13, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy13 , 
+	ERR=> , 
+	ERRID=> );	
+	ParamReadStart13 := TRUE;
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy13);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter13_finish := TRUE;
+	END_IF
+	
+14:	ParameterRead(	READ:= FALSE, );		//ParameterRead13(	READ:= FALSE, );
+	ParameterRead(						//ParameterRead14(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#00250000, 
+	LEN:= 3, 
+	DESTADDR:= ADR(InDataDetailedDeviceStatus), 
+	READ:= ParamReadStart14, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy14 , 
+	ERR=> , 
+	ERRID=> );
+	ParamReadStart14 := TRUE;	
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy14);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter14_finish := TRUE;
+	END_IF
+
+	
+15:	ParameterRead(	READ:= FALSE, );		//ParameterRead14(	READ:= FALSE, );
+	ParameterRead(						//ParameterRead15(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,	
+	IDXOFFS:= 16#000C0000, 
+	LEN:= 2, 
+	DESTADDR:= ADR(InDataDeviceAccessLocks), 
+	READ:= ParamReadStart15, 
+	TMOUT:= , 
+	BUSY=>ParamReadBusy15 , 
+	ERR=> , 
+	ERRID=> );	
+	ParamReadStart15 := TRUE;
+	
+	FTRIG_ParamRead (CLK := ParamReadBusy15);
+	IF FTRIG_ParamRead.Q = TRUE
+		THEN Parameter15_finish := TRUE;
+		CaseCounter := 0;
+		ParamReadStart15 := FALSE;
+	END_IF
+			
+	ELSE
+	CaseCounter := 16#0;
+	END_CASE;
+
+	IF Parameter1_finish = TRUE
+		THEN CaseCounter := 2;
+		Parameter1_Finish := FALSE;
+		ParamReadStart := FALSE;
+		ParamReadStart1  := FALSE;	
+	END_IF
+	
+	IF Parameter2_finish = TRUE
+		THEN CaseCounter := 3;
+		Parameter2_Finish := FALSE;
+		ParamReadStart2 := FALSE;
+	END_IF
+	
+	IF Parameter3_finish = TRUE
+		THEN CaseCounter := 4;
+		Parameter3_Finish := FALSE;
+		ParamReadStart3 := FALSE;
+	END_IF
+	
+	IF Parameter4_finish = TRUE
+		THEN CaseCounter := 5;
+		Parameter4_Finish := FALSE;
+		ParamReadStart4 := FALSE;
+	END_IF	
+
+	IF Parameter5_finish = TRUE
+		THEN CaseCounter := 6;
+		Parameter5_Finish := FALSE;
+		ParamReadStart5 := FALSE;
+	END_IF
+
+	IF Parameter6_finish = TRUE
+		THEN CaseCounter := 7;
+		Parameter6_Finish := FALSE;
+		ParamReadStart6 := FALSE;
+	END_IF		
+	
+	IF Parameter7_finish = TRUE
+		THEN CaseCounter := 8;
+		Parameter7_Finish := FALSE;
+		ParamReadStart7 := FALSE;
+	END_IF	
+
+	IF Parameter8_finish = TRUE
+		THEN CaseCounter := 9;
+		Parameter8_Finish := FALSE;
+		ParamReadStart8 := FALSE;
+	END_IF	
+	
+	IF Parameter9_finish = TRUE
+		THEN CaseCounter := 10;
+		Parameter9_Finish := FALSE;
+		ParamReadStart9 := FALSE;
+	END_IF		
+	
+	IF Parameter10_finish = TRUE
+		THEN CaseCounter := 11;
+		Parameter10_Finish := FALSE;
+		ParamReadStart10 := FALSE;
+	END_IF		
+	
+	IF Parameter11_finish = TRUE
+		THEN CaseCounter := 12;
+		Parameter11_Finish := FALSE;
+		ParamReadStart11 := FALSE;
+	END_IF	
+
+	IF Parameter12_finish = TRUE
+		THEN CaseCounter := 13;
+		Parameter12_Finish := FALSE;
+		ParamReadStart12 := FALSE;
+	END_IF	
+	
+	IF Parameter13_finish = TRUE
+		THEN CaseCounter := 14;
+		Parameter13_Finish := FALSE;
+		ParamReadStart13 := FALSE;
+	END_IF	
+	
+	IF Parameter14_finish = TRUE
+		THEN CaseCounter := 15;
+		Parameter14_Finish := FALSE;
+		ParamReadStart14 := FALSE;
+	END_IF	
+
+	IF Parameter15_finish
+	THEN Parameter15_finish := FALSE;
+	b_O_ReadConfiguration_busy := FALSE;
+	b_O_ReadConfiguration_finish := TRUE;
+	ParameterRead(	READ:= FALSE, ); //Test
+	END_IF
+
+
+//-------------------------------------------------------------------------
+//Writing IO-Link Parameter
+IF b_I_WriteConfiguration
+THEN ParamStartWrite := TRUE;
+	CaseCounterWrite := 16#1;
+	b_I_WriteConfiguration := FALSE;
+	b_O_WriteConfiguration_busy := TRUE;
+	b_O_WriteConfiguration_finish := FALSE;
+END_IF
+	
+CASE CaseCounterWrite OF	
+1:	ParameterWrite(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,
+	IDXOFFS:= 16#00C90000, 
+	LEN:= 1, 
+	SRCADDR:=ADR (OutDataTagType) , 
+	WRITE:= ParamStartWrite, 
+	BUSY=> ParamWriteBusy1, 
+	ERR=> , 
+	ERRID=> );
+	
+	FTRIG_ParamWrite (CLK := ParamWriteBusy1);
+		IF FTRIG_ParamWrite.Q = TRUE
+		THEN Parameter1Write_finish := TRUE;
+		END_IF
+
+2:	ParameterWrite(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,
+	IDXOFFS:= 16#00CB0000, 
+	LEN:= 1, 
+	SRCADDR:=ADR (OutDataEasyMode) , 
+	WRITE:= ParamStartWrite2, 
+	BUSY=> ParamWriteBusy2, 
+	ERR=> , 
+	ERRID=> );	
+	
+	FTRIG_ParamWrite (CLK := ParamWriteBusy2);
+	IF FTRIG_ParamWrite.Q = TRUE
+		THEN Parameter2Write_finish := TRUE;
+	END_IF
+	
+3:	ParameterWrite(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,
+	IDXOFFS:= 16#00CC0000, 
+	LEN:= 5, 
+	SRCADDR:=ADR (OutDataReadTask) , 
+	WRITE:= ParamStartWrite3, 
+	BUSY=>ParamWriteBusy3 , 
+	ERR=> , 
+	ERRID=> );	
+	
+	FTRIG_ParamWrite (CLK := ParamWriteBusy3);
+	IF FTRIG_ParamWrite.Q = TRUE
+		THEN Parameter3Write_finish := TRUE;
+	END_IF
+	
+4:	ParameterWrite(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,
+	IDXOFFS:= 16#00CD0000, 
+	LEN:= 4, 
+	SRCADDR:=ADR (OutDataWriteTask) , 
+	WRITE:= ParamStartWrite4, 
+	BUSY=>ParamWriteBusy4 , 
+	ERR=> , 
+	ERRID=> );	
+	
+	FTRIG_ParamWrite (CLK := ParamWriteBusy4);
+	IF FTRIG_ParamWrite.Q = TRUE
+		THEN Parameter4Write_finish := TRUE;
+	END_IF
+
+5: ParameterWrite(
+	NETID := str_I_NETID,
+	PORT := w_I_PORT,
+	IDXGRP :=dw_I_IDXGRP_IO_LINK,
+	IDXOFFS:= 16#000C0000, 
+	LEN:= 2, 
+	SRCADDR:=ADR (OutDataDeviceAccessLocks) , 
+	WRITE:= ParamStartWrite5, 
+	BUSY=>ParamWriteBusy5 , 
+	ERR=> , 
+	ERRID=> );	
+	
+	FTRIG_ParamWrite (CLK := ParamWriteBusy5);
+	IF FTRIG_ParamWrite.Q = TRUE
+		THEN Parameter5Write_finish := TRUE;
+	END_IF	
+
+ELSE
+	CaseCounterWrite := 16#0;
+END_CASE;
+	ParamStartWrite := FALSE;
+	ParamStartWrite2 := FALSE;
+	ParamStartWrite3 := FALSE;
+	ParamStartWrite4 := FALSE;
+	ParamStartWrite5 := FALSE;
+
+		TimerWrite1 (IN := Parameter1Write_finish);
+		IF TimerWrite1.Q = TRUE
+		THEN Parameter1Write_finish := FALSE;
+		CaseCounterWrite := 2;
+		ParamStartWrite2 := TRUE;		
+		END_IF
+
+		TimerWrite2 (IN := Parameter2Write_finish);
+		IF TimerWrite2.Q = TRUE
+		THEN Parameter2Write_finish := FALSE;
+		CaseCounterWrite := 3;
+		ParamStartWrite3 := TRUE;		
+		END_IF
+
+		TimerWrite3 (IN := Parameter3Write_finish);
+		IF TimerWrite3.Q = TRUE
+		THEN Parameter3Write_finish := FALSE;
+		CaseCounterWrite := 4;
+		ParamStartWrite4 := TRUE;		
+		END_IF
+
+		TimerWrite4 (IN := Parameter4Write_finish);
+		IF TimerWrite4.Q = TRUE
+		THEN Parameter4Write_finish := FALSE;
+		CaseCounterWrite := 5;
+		ParamStartWrite5 := TRUE;	
+		END_IF
+
+		TimerWrite5 (IN := Parameter5Write_finish);
+		IF TimerWrite5.Q = TRUE
+		THEN Parameter5Write_finish := FALSE;
+		END_IF
+
+IF Parameter5Write_finish
+	THEN Parameter5Write_finish := FALSE;
+	b_O_WriteConfiguration_busy := FALSE;
+	b_O_WriteConfiguration_finish := TRUE;
+END_IF
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="FB_IOLinkParameter">
+      <LineId Id="438" Count="558" />
+      <LineId Id="9" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

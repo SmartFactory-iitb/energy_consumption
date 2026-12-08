@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="RFID_Prog" Id="{e816e46f-d4e5-4e42-9c1a-bc63e252bec0}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM RFID_Prog
+VAR
+	icounter : INT :=0;
+	Rfid_Timer :TON;
+
+
+END_VAR
+	
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[	Rfid1_TaskActive:= GVL.RFID1_Active;
+	Rfid1_ReadSuccess:= GVL.RFID1_ReadValid ;
+	Rfid1_Error := GVL.RFID1_Error;
+	Rfid2_TaskActive:= GVL.RFID2_Active;
+	Rfid2_ReadSuccess:= GVL.RFID2_ReadValid;
+	Rfid2_Error := GVL.RFID2_Error;
+	
+IF Rfid1_ReadSuccess THEN
+	Steps_Rfid1 := 1;
+END_IF
+
+CASE Steps_Rfid1 OF
+	0: 
+	;
+	1: 
+ 	//Rfid1_ReadSuccess1:= FALSE;
+	RFID.RFID1_UData :=GVL.RFID1_DataIn;
+	RFID.JobID := RFID.RFID1_UData[0];
+	RFID.ProductID_2 := BYTE_TO_INT(RFID.JobID);
+	RFID.Priority := RFID.RFID1_UData[1];
+	RFID.Job_DueDate_D := RFID.RFID1_UData[2];
+	RFID.Job_DueDate_M := RFID.RFID1_UData[3];
+	RFID.Job_DueDate_Y := RFID.RFID1_UData[4];
+	
+	RFID.VM1_Process:= RFID.RFID1_UData[5];		RFID.VM1_Process_Time:= RFID.RFID1_UData[6];
+	RFID.VM2_Process:= RFID.RFID1_UData[7];		RFID.VM2_Process_Time:= RFID.RFID1_UData[8];
+	RFID.VM3_Process:= RFID.RFID1_UData[9];		RFID.VM3_Process_Time:= RFID.RFID1_UData[10];
+	RFID.VM4_Process:= RFID.RFID1_UData[11];	RFID.VM4_Process_Time:= RFID.RFID1_UData[12];
+	RFID.VM5_Process:= RFID.RFID1_UData[13];	RFID.VM5_Process_Time:= RFID.RFID1_UData[14];
+	
+	ID1_Read :=1;
+
+	Steps_Rfid1 :=0;	
+	//Steps_Auto :=10; //example
+END_CASE
+
+IF Rfid2_ReadSuccess THEN
+	Steps_Rfid2 := 1;
+END_IF
+
+CASE Steps_Rfid2 OF
+	0: 
+	;
+	1: 
+		//Rfid2_ReadSuccess1:= FALSE;
+		ID2_Read :=1;
+			FOR icounter :=0 TO 7 DO
+			//RFID2_Id[icounter]:=RFID_02DataIn[icounter+4];
+			END_FOR
+			Steps_Rfid2 :=0;
+			//ID2 :=(RFID1_Id[0]*256)+ RFID1_Id[1];
+	END_CASE
+
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="RFID_Prog">
+      <LineId Id="218" Count="4" />
+      <LineId Id="168" Count="0" />
+      <LineId Id="237" Count="0" />
+      <LineId Id="169" Count="8" />
+      <LineId Id="239" Count="0" />
+      <LineId Id="280" Count="0" />
+      <LineId Id="303" Count="1" />
+      <LineId Id="278" Count="1" />
+      <LineId Id="276" Count="1" />
+      <LineId Id="253" Count="0" />
+      <LineId Id="255" Count="3" />
+      <LineId Id="273" Count="0" />
+      <LineId Id="178" Count="0" />
+      <LineId Id="292" Count="0" />
+      <LineId Id="181" Count="0" />
+      <LineId Id="186" Count="10" />
+      <LineId Id="223" Count="0" />
+      <LineId Id="197" Count="6" />
+      <LineId Id="212" Count="0" />
+      <LineId Id="211" Count="0" />
+      <LineId Id="91" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="Pneu_Energy" Id="{68d76bc2-fa88-4cdb-ae44-aac38cbd39ba}" SpecialFunc="None">
+    <Declaration><![CDATA[
+PROGRAM Pneu_Energy
+VAR
+val0:INT;	val1:INT;	val10:INT;	val11:INT;
+	value	:ARRAY [0..1] OF USINT;
+	P_PD :REAL;	Pressure_MPa :REAL; Pressure_Bar :REAL;
+	
+FSvalue: ARRAY [0..1] OF USINT;
+	fval0 :INT; fval1 :INT; fval2 :INT; fval3 :INT;
+	F_PD :REAL;	Flow_Lpm :REAL;	Flow_cfm : REAL;
+	Flow  :INT; 
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[value :=PSDataIn;
+val0 :=PSDataIn[0];
+val1 :=PSDataIn[1];
+val10 :=SHR(val0,3);
+val11 :=SHR(val1,3);
+P_PD :=(val10*256)+val11;
+Pressure_MPa :=(0.00025*P_PD)+(-0.25);  //Pressure in MPa
+Pressure_Bar:=Pressure_MPa*10;			//Pressure in Bar
+sPressure_Bar:=REAL_TO_STRING(Pressure_Bar); // variable for dataLogging
+
+FSvalue:= FSDataIn;
+fval0 := FSDataIn[0];	
+fval1 := FSDataIn[1];	
+F_PD :=(fval1*256)+fval0;
+Flow_Lpm :=(0.125*F_PD)+0; // Flow in LPM
+Flow_cfm :=(0.004415*F_PD)+0; // Flow in CFM
+sFlow_Lpm:=REAL_TO_STRING(Flow_Lpm);  // variable for dataLogging
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="Pneu_Energy">
+      <LineId Id="22" Count="10" />
+      <LineId Id="54" Count="0" />
+      <LineId Id="67" Count="0" />
+      <LineId Id="82" Count="0" />
+      <LineId Id="84" Count="1" />
+      <LineId Id="70" Count="0" />
+      <LineId Id="51" Count="0" />
+      <LineId Id="50" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

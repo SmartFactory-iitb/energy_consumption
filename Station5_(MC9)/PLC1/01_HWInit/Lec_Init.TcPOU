@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="Lec_Init" Id="{59407817-ed55-458e-a2a8-4152cb1f44e7}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Lec_Init
+VAR
+	Timer0 : TON ;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// LEC bit assignment
+Lec_Command.0:=VM.Lec_In0 ;
+Lec_Command.1:=VM.Lec_In1 ;
+Lec_Command.9:=VM.Lec_Svon;
+Lec_Command.10:=VM.Lec_Drive;
+Lec_Command.11 :=VM.Lec_Reset;
+Lec_Command.12 :=VM.Lec_Setup;
+
+VM.Lec_Out0 := Lec_Response.0;
+VM.Lec_Out1:= Lec_Response.1  ;
+VM.Lec_Busy :=Lec_Response.8;
+VM.Lec_Svre :=Lec_Response.9 ;
+VM.Lec_Seton:= Lec_Response.10;
+VM.Lec_Inp :=Lec_Response.11;
+VM.Lec_Alarm :=Lec_Response.15;
+//Lec_Command :=0; // clear op register
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="Lec_Init">
+      <LineId Id="5" Count="0" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="25" Count="4" />
+      <LineId Id="130" Count="0" />
+      <LineId Id="42" Count="0" />
+      <LineId Id="31" Count="1" />
+      <LineId Id="34" Count="1" />
+      <LineId Id="30" Count="0" />
+      <LineId Id="36" Count="0" />
+      <LineId Id="46" Count="0" />
+      <LineId Id="125" Count="0" />
+      <LineId Id="120" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

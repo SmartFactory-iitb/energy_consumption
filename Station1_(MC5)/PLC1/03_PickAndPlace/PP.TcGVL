@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <GVL Name="PP" Id="{4b6c6968-560a-4efe-96a4-e096f96afe0f}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	PickPosCoil :BOOL;  // ex260-out  //D+
+	PlacePosCoil : BOOL; // ex260-out  //D-
+	VaccumOn  AT %Q* :BOOL;     // EL2809-6  //V+
+	PressureOn  AT %Q*:BOOL;   // EL2809-7	//V-
+	
+	
+	PickPosSen AT %I*:BOOL;		//d0
+	PlacePosSen AT %I*: BOOL;	//d1
+	CenterPosSen AT %I*: BOOL;	//d2
+	
+	CentreOK : BOOL ;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

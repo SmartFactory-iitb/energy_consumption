@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="AutoNext_Prog" Id="{effb2609-d2d2-495f-82e2-8751944c990d}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM AutoNext_Prog
+VAR
+		Timer22: TON;
+		Timer23: TON;
+	Timer2: TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE Steps_Next  OF
+0: 
+	;
+1: // checks if reverse conveyor has any job 
+	IF CNY.SEN4 =FALSE THEN
+	VM5_STATUS :=TRUE;
+	Steps_Next :=2;
+	END_IF
+
+2:  // checks wheather job reaches sen1 
+	Timer2(IN :=TRUE, PT :=T#0.5S);
+	IF (Timer2.Q AND CNY.SEN1  AND NOT HMI_Stop ) THEN 
+		Timer2(IN:=FALSE);
+		Steps_Next :=3;
+	END_IF
+	
+	
+3: // if job reaches the sen1 turn off the conveyor
+	CNY.Conveyor1_ON :=FALSE; 
+	CNY.Conveyor2_ON :=FALSE;	
+	
+	IF (CNY.SEN1 AND NOT HMI_Stop) THEN
+		Steps_Next :=3;  // turn off conveyor until the job is picked
+	ELSE
+		Steps_Next :=4;   // turn ON conveyor after the job is picked
+	END_IF
+	
+
+4:  //Turn ON conveyor
+	CNY.Conveyor1_ON :=TRUE; 
+	CNY.Conveyor2_ON :=FALSE;
+	Steps_Next :=5;
+
+5:	
+	Timer2(IN :=TRUE , PT :=T#1S);
+	IF (Timer2.Q AND NOT HMI_Stop ) THEN 
+		Timer2(IN:=FALSE );
+		VM5_STATUS :=FALSE;
+		Steps_Next :=0;// loop back again
+		END_IF	
+END_CASE
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="AutoNext_Prog">
+      <LineId Id="5" Count="1" />
+      <LineId Id="109" Count="0" />
+      <LineId Id="105" Count="0" />
+      <LineId Id="108" Count="0" />
+      <LineId Id="161" Count="0" />
+      <LineId Id="106" Count="1" />
+      <LineId Id="88" Count="0" />
+      <LineId Id="231" Count="4" />
+      <LineId Id="230" Count="0" />
+      <LineId Id="260" Count="1" />
+      <LineId Id="90" Count="0" />
+      <LineId Id="262" Count="0" />
+      <LineId Id="241" Count="0" />
+      <LineId Id="82" Count="0" />
+      <LineId Id="248" Count="1" />
+      <LineId Id="252" Count="1" />
+      <LineId Id="250" Count="1" />
+      <LineId Id="98" Count="0" />
+      <LineId Id="96" Count="0" />
+      <LineId Id="228" Count="1" />
+      <LineId Id="25" Count="0" />
+      <LineId Id="213" Count="4" />
+      <LineId Id="222" Count="2" />
+      <LineId Id="175" Count="0" />
+      <LineId Id="34" Count="0" />
+      <LineId Id="7" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

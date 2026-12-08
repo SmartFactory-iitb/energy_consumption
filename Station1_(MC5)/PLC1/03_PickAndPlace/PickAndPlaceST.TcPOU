@@ -1,0 +1,118 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="PickAndPlaceST" Id="{04b654ef-7618-4c43-bfe1-9172cd54a6c9}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM PickAndPlaceST
+VAR
+	Temp : INT :=0;
+	Timer0: TON;
+	Timer1 :TON;
+	Timer2: TON;
+	Timer3 :TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE Steps_Main OF
+50:
+	CNY.Conveyor_ON :=TRUE;
+	//VM.Spindle_CW :=TRUE;
+	Timer0(IN :=TRUE , PT :=T#1000MS);
+	IF (MAG_START AND Timer0.Q  AND MAG.MP1RevSen =TRUE AND NOT PP.PickPosSen) THEN 
+		Timer0(IN:=FALSE);
+		MAG.Mag1PusherFwd :=1;		
+		MAG.Mag1PusherRev :=0;
+		Steps_Main:=51;
+	END_IF;
+51:	
+	Timer0(IN :=TRUE, PT :=T#1S);
+	IF (MAG_START AND Timer0.Q AND MAG.MP1FwdSen =TRUE AND NOT PP.PickPosSen) THEN 
+		Timer0(IN:=FALSE);
+		MAG.Mag1PusherRev :=1;
+		MAG.Mag1PusherFwd :=0;
+		//MAG_START:=FALSE;
+		Steps_Main :=52;
+	END_IF;
+
+52: 	
+	Timer0(IN :=TRUE, PT :=T#2S);
+	IF (Timer0.Q ) THEN 
+		Timer0(IN:=FALSE);	
+		TT.TP2PusherFwd:=1;
+		TT.TP2PusherRev:=0;
+		Steps_Main :=53;
+		END_IF
+53:	
+	Timer0(IN :=TRUE, PT :=T#2S);
+	IF (Timer0.Q ) THEN 
+		Timer0(IN:=FALSE);
+		TT.TP2PusherFwd:=0;
+		TT.TP2PusherRev:=1;
+		Steps_Main :=54;
+		END_IF
+		
+54: Timer0(IN :=TRUE , PT :=T#2000MS);
+	IF (Timer0.Q AND MAG.MPRevSen ) THEN 
+		Timer0(IN:=FALSE);
+		PP.PickPosCoil :=0;
+		PP.PlacePosCoil :=1;
+		
+		Steps_Main:=55;
+	END_IF;
+55:	
+	Timer0(IN :=TRUE, PT :=T#2S);
+	IF (Timer0.Q AND MAG.MPRevSen AND PP.PickPosSen ) THEN 
+		Timer0(IN:=FALSE);
+		PP.VaccumOn :=1;	
+		PP.PressureOn :=0;
+		Steps_Main :=56;
+	END_IF;
+56:
+	CNY.Conveyor_ON :=FALSE; // conveyor OFF
+	Timer0(IN :=TRUE , PT :=T#3000MS);
+	IF (Timer0.Q AND PP.PickPosSen) THEN 
+		Timer0(IN:=FALSE);
+		PP.PickPosCoil :=1;
+		PP.PlacePosCoil :=0;
+		Steps_Main:=57;
+	END_IF;
+57:	
+	Timer1(IN :=TRUE, PT :=T#3S);
+	IF (Timer1.Q AND MAG.MPRevSen AND PP.PlacePosSen ) THEN 
+		Timer1(IN:=FALSE);
+		PP.VaccumOn :=0;	
+		PP.PressureOn :=1;
+		
+		Steps_Main :=58;
+	END_IF;
+
+58: 	
+		PP.PickPosCoil :=0;
+		PP.PlacePosCoil :=1;
+		Timer0(IN :=TRUE , PT :=T#20MS);
+		IF (Timer0.Q ) THEN 
+		Timer0(IN:=FALSE );
+		PP.PickPosCoil :=0;
+		PP.PlacePosCoil :=0;
+		Steps_Main:=59;
+		END_IF
+59:		
+		Timer1(IN :=TRUE , PT :=T#20MS);
+		IF (Timer1.Q ) THEN 
+		Timer1(IN:=FALSE );
+		PP.PickPosCoil :=0;
+		PP.PlacePosCoil :=0;
+		Steps_Main:=60;
+		END_IF
+
+60:	
+	//CNY.Conveyor_ON :=TRUE; // CONVEYOR ON 
+	IF(MAG_START) THEN
+	Steps_Main :=50;
+	END_IF
+	END_CASE]]></ST>
+    </Implementation>
+    <LineIds Name="PickAndPlaceST">
+      <LineId Id="14" Count="96" />
+      <LineId Id="5" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

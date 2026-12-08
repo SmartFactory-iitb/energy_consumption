@@ -1,0 +1,119 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.9">
+  <POU Name="IQT1_EasyMode" Id="{67d89b4c-acc7-43e6-b272-58f50a8de264}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK IQT1_EasyMode
+VAR_INPUT
+ADR_IN					:pvoid;			//Address of process data input field
+	ADR_IN0                 :pvoid;
+	ADR_IN1                 :pvoid;
+	ADR_IN2                 :pvoid;
+	ADR_IN3                 :pvoid;
+	ADR_IN4                 :pvoid;
+	i_I_SIZE_IN				:UINT;			//Size of process data input field
+	i_I_SIZE_IN0			:UINT;			//Size of control databit0 input field
+	i_I_SIZE_IN1			:UINT;			//Size of  control databit1 input field
+	i_I_SIZE_IN2			:UINT;			//Size of  control databit2 input field
+	i_I_SIZE_IN3			:UINT;			//Size of  control databit3 input field
+	i_I_SIZE_IN4			:UINT;			//Size of  length data input field
+	
+ADR_OUT					:pvoid;			//Address of process data output field
+	ADR_OUT0				:pvoid;			//Address of process data output field
+	ADR_OUT1				:pvoid;			//Address of process data output field
+	i_I_SIZE_OUT			:UINT;			//Size of process data output field
+	i_I_SIZE_OUT0			:UINT;			//Size of process data output field
+	i_I_SIZE_OUT1			:UINT;			//Size of process data output field
+	b_I_StartRead			:BOOL;			//True = Start Read Task; False = Stop Read Task
+	b_I_StartWrite			:BOOL;			//True = Start Write Task; False = Stop Write Task
+END_VAR
+VAR_IN_OUT
+	Data:				IQT1_EasyMode_Data;	//Data structure for input and output data
+	RFID_I_Data			:ARRAY[0..27] OF BYTE; 
+	RFID_O_Data 		:ARRAY[0..27] OF BYTE; 
+	RFID_Read_Data		:ARRAY[0..27] OF BYTE; 
+	RFID_Write_Data 	:ARRAY[0..27] OF BYTE;  
+END_VAR
+VAR_OUTPUT
+	b_O_ReadValid			:BOOL;			//True = Reading successful; Tag inside detection zone
+	b_O_WriteValid			:BOOL;			//True = Writing successfull; Tag inside detection zone
+	b_O_Active				:BOOL;			//True = Read or Write Task active
+	b_O_Error				:BOOL;			//True = Error occure
+	B_O_LengthData			:BYTE;			//Length of the read in data
+	b_O_NoTag				:BOOL;			//True = No Tag inside detection zone
+	w_O_ReadCounter			:WORD;			//Number of successfull read access
+	w_O_WriteCounter		:WORD;			//Number of successfull write access
+END_VAR
+VAR
+	CTRL_IN_bit0:			BOOL; 
+	CTRL_IN_bit1:			BOOL;
+	CTRL_IN_bit2:			BOOL;
+	CTRL_IN_bit3:			BOOL;
+	
+	CTRL_OUT_bit0:			BOOL;
+	CTRL_OUT_bit1:			BOOL;
+	
+	RTRIG_Read:				R_TRIG;					(* function block detects rising edge Read Command *)   
+	RTRIG_Write: 			R_TRIG;					(* function block detects rising edge Write Command *)   
+	Read_Counter:			WORD;
+	Write_Counter:			WORD;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[(*
+#############################################################################################
+	Function Block for IQT1-...-IO-V1 Easy Mode IO-Link
+###########################################################################################
+*)
+//Read in process data input field
+MEMCPY(ADR(RFID_I_Data), ADR_IN, i_I_SIZE_IN);			//Read input data
+
+MEMCPY(ADR(Data.InDataCntl_bit0), ADR_IN0, i_I_SIZE_IN0);	//Read input control byte
+MEMCPY(ADR(Data.InDataCntl_bit1), ADR_IN1, i_I_SIZE_IN1);		//Read input control byte
+MEMCPY(ADR(Data.InDataCntl_bit2), ADR_IN2, i_I_SIZE_IN2);		//Read input control byte
+MEMCPY(ADR(Data.InDataCntl_bit3), ADR_IN3, i_I_SIZE_IN3);		//Read input control byte
+MEMCPY(ADR(Data.InDataLen), ADR_IN4, i_I_SIZE_IN4);			//Read input data lenth byte
+
+CTRL_IN_bit0 := Data.InDataCntl_bit0;
+	CTRL_IN_bit1 :=Data.InDataCntl_bit1;
+	CTRL_IN_bit2 := Data.InDataCntl_bit2;
+	CTRL_IN_bit3 := Data.InDataCntl_bit3;
+
+b_O_ReadValid 		:= CTRL_IN_bit0;					//Bit 0 --> Read valid			
+	b_O_WriteValid 		:= CTRL_IN_bit1;					//Bit 1	--> Write valid
+	b_O_Active 			:= CTRL_IN_bit2;					//Bit 2	--> Active
+	b_O_Error			:= CTRL_IN_bit3;					//Bit 3	--> Error
+
+	B_O_LengthData 		:= Data.InDataLen;					//Byte 1 --> Length received data
+
+//Handling output b_O_NoTag
+IF b_O_Active = TRUE AND b_O_ReadValid = FALSE AND b_O_WriteValid = FALSE	
+	THEN b_O_NoTag := TRUE;
+	ELSE b_O_NoTag := FALSE;
+END_IF
+
+//Copy read in information to read data array Data.ReadData
+IF CTRL_IN_bit0 = TRUE
+	THEN MEMCPY(ADR(RFID_Read_Data), ADR(RFID_I_Data), i_I_SIZE_OUT);
+END_IF
+
+//generate read counter output by counting positive edges
+RTRIG_Read(CLK:=CTRL_IN_bit0);
+IF RTRIG_Read.Q
+	THEN Read_Counter := (Read_Counter +1);
+	w_O_ReadCounter := Read_Counter;
+END_IF
+IF b_O_Active = FALSE
+	THEN Read_Counter := 16#0;
+	w_O_ReadCounter := 0;
+END_IF
+]]></ST>
+    </Implementation>
+    <LineIds Name="IQT1_EasyMode">
+      <LineId Id="62" Count="17" />
+      <LineId Id="254" Count="0" />
+      <LineId Id="82" Count="13" />
+      <LineId Id="197" Count="1" />
+      <LineId Id="98" Count="11" />
+      <LineId Id="9" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>
